@@ -1687,3 +1687,16 @@ html, body { overflow-x: clip; }
   .stage-foot .meters { flex: 1 1 60px; }
   .stage .meter-top > :last-child { font-size: 10.5px; }
 }
+
+/* ===== Final check fixes ===== */
+/* a field with a mistake gets a red border, not just a red message */
+.text-field input[aria-invalid='true'], .text-field textarea[aria-invalid='true'],
+.login-input input[aria-invalid='true'] { border-color: var(--danger) !important; }
+/* bigger tap areas on phones, without changing how anything looks */
+.hero-dot, .menu-card-link, .tool-btn, .step-tab { position: relative; }
+@media (pointer: coarse) {
+  .hero-dot::after, .menu-card-link::after, .tool-btn::after, .step-tab::after {
+    content: ''; position: absolute; inset: -10px -4px; min-height: 44px; margin: auto 0;
+  }
+  .hero-dot::after { inset: -16px -6px; }
+}

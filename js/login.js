@@ -62,7 +62,8 @@ loginForm.addEventListener('submit', async (e) => {
   if (!/^\S+@\S+\.\S+$/.test(form.email)) errors.email = 'Enter an email like name@example.com.';
   if (form.password.length < 6) errors.password = 'Use at least 6 characters.';
   showErrors(errors);
-  if (Object.keys(errors).length) return;
+  const firstBad = ['name', 'email', 'password'].find((n) => errors[n]);
+  if (firstBad) { loginForm.elements[firstBad].focus(); return; }
 
   const button = loginForm.querySelector('.login-submit');
   button.disabled = true;

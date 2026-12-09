@@ -26,8 +26,8 @@ function drawCheckout() {
 
       <fieldset class="checkout-box">
         <legend>Pickup details</legend>
-        <label class="text-field"><span>Name on the cup</span><input name="name" value="${esc(user?.name || '')}"><small class="field-error" hidden></small></label>
-        <label class="text-field"><span>Phone</span><input name="phone" type="tel" placeholder="0300 1234567"><small class="field-error" hidden></small></label>
+        <label class="text-field"><span>Name on the cup</span><input name="name" autocomplete="name" value="${esc(user?.name || '')}"><small class="field-error" hidden></small></label>
+        <label class="text-field"><span>Phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567"><small class="field-error" hidden></small></label>
         <label class="text-field"><span>Pickup time</span>
           <select name="time">${TIMES.map((t) => `<option>${t}</option>`).join('')}</select>
         </label>
@@ -85,7 +85,8 @@ function drawCheckout() {
       small.textContent = errors[n] || '';
       small.hidden = !errors[n];
     });
-    if (Object.keys(errors).length) return;
+    const firstBad = ['name', 'phone'].find((n) => errors[n]);
+    if (firstBad) { form.elements[firstBad].focus(); return; } // take the person to what needs fixing
 
     const button = form.querySelector('.place-btn');
     button.disabled = true;

@@ -9,9 +9,18 @@ form.addEventListener('submit', (e) => {
   const email = form.elements.email.value;
   const message = form.elements.message.value;
   const error = form.querySelector('.form-error');
-  if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email) || message.trim().length < 5) {
-    error.textContent = 'Add your name, a valid email and a short message.';
+  const bad = {
+    name: !name.trim() && 'your name',
+    email: !/^\S+@\S+\.\S+$/.test(email) && 'a valid email',
+    message: message.trim().length < 5 && 'a short message',
+  };
+  const missing = Object.keys(bad).filter((k) => bad[k]);
+  Object.keys(bad).forEach((k) => form.elements[k].setAttribute('aria-invalid', String(Boolean(bad[k]))));
+  if (missing.length) {
+    const list = missing.map((k) => bad[k]);
+    error.textContent = `Please add ${list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]}.`;
     error.hidden = false;
+    form.elements[missing[0]].focus();
     return;
   }
   form.innerHTML = `<div class="contact-sent">
