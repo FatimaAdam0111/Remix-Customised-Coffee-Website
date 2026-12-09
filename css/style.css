@@ -1392,3 +1392,83 @@ html, body { overflow-x: clip; }
   /* keep the footer link columns side by side */
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
+
+
+/* ===== Customise on phones, round 2: compact pinned machine + easier steps =====
+   Paste at the very END of css/style.css (after the earlier phone blocks).
+   Only affects screens 920px wide or less, so the laptop layout is not touched. */
+@media (max-width: 920px) {
+  /* Pinned machine: cup on the left, name / meter / tools on the right.
+     This is about half as tall as before, so more of the choices stay visible. */
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(104px, 36%) 1fr;
+    grid-template-areas: "art head" "art foot";
+    column-gap: 12px; row-gap: 6px; align-items: center;
+    padding: 8px 12px; top: 52px;
+  }
+  .stage-art { grid-area: art; height: clamp(116px, 19vh, 170px); min-height: 0; }
+  .stage-head { grid-area: head; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+  .stage-foot { grid-area: foot; flex-direction: column; align-items: stretch; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+  .stage-foot .meters { flex: none; }
+  .stage-name { font-size: 1.1rem; line-height: 1.1; }
+  .stage-head .eyebrow { display: block; font-size: 10px; letter-spacing: .06em; }
+  /* the price is already in the Back / Next bar at the bottom */
+  .stage-price { display: none; }
+  .stage .meter { gap: 6px; font-size: 12px; }
+  .stage .meter-track { height: 8px; }
+  .stage-tools { gap: 4px; flex-wrap: nowrap; }
+  .tool-btn { min-height: 30px; padding: 0 9px; font-size: 12px; flex: 1 1 auto; justify-content: center; }
+
+  /* progress: numbers only (the current step name is shown above the bar) */
+  .flow-progress { margin-bottom: var(--space-2); }
+  .flow-count { font-size: 11px; }
+  .flow-label { font-size: 1rem; }
+  .flow-bar { height: 6px; }
+  .flow-jump { margin-top: 6px; }
+  .flow-jump .step-label { display: none !important; }
+  .flow-jump .step-tab, .flow-jump .step-tab:not([aria-current='step']) { padding: 2px 0; }
+  .step-num { width: 28px; height: 28px; font-size: 13px; }
+
+  /* less text in each step */
+  .step-panel { gap: var(--space-2); }
+  .step-panel h2 { font-size: 1.25rem; }
+  .step-panel .lede { font-size: 13px; line-height: 1.35; margin: -2px 0 0; }
+
+  /* choices: slightly smaller blocks so more fit on screen */
+  .base-card { padding: 8px 4px; }
+  .base-card img { width: 46px; height: 46px; }
+  .base-card-name { font-size: 1rem; }
+  .base-card-note { font-size: 11px; line-height: 1.25; }
+  .size-card { padding: 10px 6px; }
+  .stepper { padding: 8px 12px; }
+  .stepper-btn { width: 40px; height: 40px; }
+  .syrup-shelf, .topping-tray { gap: 6px; }
+  .bottle-svg { width: 44px; }
+  .topping-bowl { width: 52px; }
+  .topping-name { font-size: 12px; line-height: 1.2; }
+  .preset-strip > li { flex-basis: 96px; }
+  .sum li { padding: 6px 12px; font-size: 14px; }
+  .review-list div { padding: 8px 10px; }
+
+  /* warnings take less room */
+  .step-messages { max-height: 15vh; }
+  .message { padding: 6px 10px 6px 6px; font-size: 13px; }
+  .message-tag { padding: 3px 8px 4px; font-size: 12px; }
+
+  /* Back / price / Next bar: Next is the main button, Back stays small */
+  .step-footer.flow-nav { gap: 8px; padding: 6px 4px; margin-top: var(--space-3); }
+  .step-footer.flow-nav .btn { min-height: 44px; font-size: 14px; padding: 0 16px; }
+  .step-footer.flow-nav .btn:not(.btn-ghost) { flex: 1 1 auto; max-width: 52%; padding: 0 12px; }
+  .flow-subtotal span { font-size: 10px; }
+  .flow-subtotal strong { font-size: 1.15rem; }
+}
+
+/* small phones: tighten once more */
+@media (max-width: 400px) {
+  .stage { grid-template-columns: minmax(96px, 34%) 1fr; column-gap: 8px; }
+  .stage-art { height: clamp(104px, 17vh, 140px); }
+  .stage-name { font-size: 1rem; }
+  .tool-btn { padding: 0 6px; font-size: 11px; }
+  .step-num { width: 26px; height: 26px; font-size: 12px; }
+}
