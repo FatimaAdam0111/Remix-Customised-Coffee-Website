@@ -1737,3 +1737,21 @@ html, body { overflow-x: clip; }
   .team-name { font-size: 1rem; }
 }
 .nowrap { white-space: nowrap; }
+
+/* ===== My creations: trash can in place of the Delete text button ===== */
+.trash-btn {
+  flex: none; display: inline-grid; place-items: center; width: 46px; height: 46px; margin-left: auto;
+  border-radius: 50%; border: 2px solid rgba(118, 44, 43, .35); background: transparent; color: var(--danger);
+  cursor: pointer; transition: background 160ms, border-color 160ms, transform 160ms;
+}
+.trash-btn:hover { background: rgba(118, 44, 43, .1); border-color: var(--danger); transform: rotate(-8deg); }
+.trash-btn:focus-visible { outline: 3px solid var(--danger); outline-offset: 2px; }
+.btn-danger svg { vertical-align: -4px; margin-right: 2px; }
+@media (max-width: 640px) {
+  .modal-actions .trash-btn { flex: none; width: 46px; height: 46px; }
+}
+@media (min-width: 641px) {
+  .modal-actions .trash-btn { width: 40px; height: 40px; margin-left: 0; }
+  .modal-actions:has(.trash-btn) { gap: 6px; flex-wrap: nowrap; }
+  .modal-actions:has(.trash-btn) .btn { padding-inline: 14px; white-space: nowrap; }
+}

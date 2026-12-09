@@ -75,6 +75,7 @@ function drawLibrary() {
 
 /* ---------------- Sharing ---------------- */
 const ICON_SHARE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3" stroke="currentColor" stroke-width="2"/></svg>';
+const ICON_TRASH = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8c0-.4.4-.8.8-.8h3.4c.4 0 .8.4.8.8V7M6.5 7l.9 12.1c.1.9.8 1.6 1.7 1.6h5.8c.9 0 1.6-.7 1.7-1.6L17.5 7M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICONS = {
   whatsapp: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 8.2c.3-.5.8-.5 1-.1l.8 1.8c.1.3 0 .6-.2.8l-.5.5c.6 1.2 1.6 2.2 2.8 2.8l.5-.5c.2-.2.5-.3.8-.2l1.8.8c.4.2.4.7-.1 1-1.2 1-3.3.6-5.2-1.3S8 9.4 9 8.2z" fill="currentColor"/></svg>',
   link: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -141,15 +142,15 @@ function drawModal() {
         <p class="modal-price">${formatPrice(price)}</p>
         ${lib.confirming ? `<div class="modal-actions">
             <span class="library-confirm">Delete “${esc(mix.name)}”? This can’t be undone.</span>
-            <button class="btn btn-danger btn-small" data-delete>Delete</button>
+            <button class="btn btn-danger btn-small" data-delete>${ICON_TRASH} Delete</button>
             <button class="btn btn-quiet btn-small" data-keep>Keep it</button>
           </div>` : `<div class="modal-actions">
             <button class="btn btn-lime" data-add>${lib.added ? 'Added! Add another' : 'Add to cart'}</button>
             <a href="mix.html" class="btn" data-remix-copy>Remix a copy</a>
             <button class="btn btn-ghost" data-share aria-expanded="${lib.sharing}">${ICON_SHARE} Share</button>
+            <button type="button" class="trash-btn" data-confirm aria-label="Delete ${esc(mix.name)}" title="Delete">${ICON_TRASH}</button>
           </div>
-          ${lib.sharing ? sharePanel(mix) : ''}
-          <div class="modal-actions"><button class="btn btn-quiet btn-small" data-confirm>Delete</button></div>`}
+          ${lib.sharing ? sharePanel(mix) : ''}`}
       </div>
     </div>
   </div>`;
