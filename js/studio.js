@@ -26,7 +26,8 @@ const TITLE = { tip: 'Pro tip', warn: 'Heads up', stop: 'Hold up' };
 
 /* ---------------- State ---------------- */
 // A draft survives switching pages, so nothing is lost on the way to log in.
-const handoff = takeHandoff(); // a drink sent from the menu or the library
+// a drink from a shared link, or one sent from the menu or the library
+const handoff = takeSharedDrink() || takeHandoff();
 // Opening Customise from the menu starts fresh at step 1. The draft is only
 // kept for the trip to the log-in page and back.
 const keepDraft = sessionStorage.getItem('remix.keep-draft') === '1';

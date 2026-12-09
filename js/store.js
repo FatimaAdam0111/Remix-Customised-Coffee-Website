@@ -140,3 +140,42 @@ function takeHandoff() {
   sessionStorage.removeItem('remix.handoff');
   return s ? JSON.parse(s) : null;
 }
+
+/* ---------------- Sharing a drink by link ----------------
+   The whole recipe travels inside the link (mix.html#drink=...), so a friend
+   can open it on any phone, without an account, and remix it. */
+const toB64 = (text) => btoa(unescape(encodeURIComponent(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64 = (code) => decodeURIComponent(escape(atob(code.replace(/-/g, '+').replace(/_/g, '/'))));
+
+function shareLink(recipe, name) {
+  const page = new URL('mix.html', location.href);
+  page.hash = `drink=${toB64(JSON.stringify({ n: name, r: recipe }))}`;
+  return page.href;
+}
+
+// Read a shared drink from the address bar. Anything in a link can be edited
+// by hand, so every field is checked and anything unknown is dropped.
+function takeSharedDrink() {
+  const m = location.hash.match(/^#drink=([\w-]+)$/);
+  if (!m) return null;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const { n, r } = JSON.parse(fromB64(m[1]));
+    if (!r || !BASES[r.base]) return null;
+    const recipe = emptyRecipe(r.base);
+    const num = (v, max) => (Number.isFinite(Number(v)) ? Math.min(max, Math.max(0, Number(v))) : 0);
+    if (SIZES[r.size]) recipe.size = r.size;
+    if (SERVES[r.serve]) recipe.serve = r.serve;
+    recipe.milk = MILKS[r.milk] ? r.milk : null;
+    recipe.syrup = SYRUPS[r.syrup] ? r.syrup : null;
+    if (['none', 'heart', 'tulip', 'rosetta'].includes(r.art)) recipe.art = r.art;
+    for (const [key, max] of [['shots', 3], ['matchaG', 4], ['coldBrewMl', 300], ['cocoaG', 8], ['milkMl', 400], ['foamMl', 60], ['waterMl', 300], ['pumps', 6], ['sugarTsp', 4]]) {
+      if (key in recipe) recipe[key] = num(r[key], max);
+    }
+    recipe.toppings = Array.isArray(r.toppings) ? [...new Set(r.toppings.filter((t) => TOPPINGS[t]))].slice(0, 3) : [];
+    const name = typeof n === 'string' ? n.slice(0, 40) : '';
+    return { recipe, presetName: name || null, mixName: name ? `${name} (remix)` : '' };
+  } catch {
+    return null;
+  }
+}
