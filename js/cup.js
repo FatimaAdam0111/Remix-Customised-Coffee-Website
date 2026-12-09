@@ -162,33 +162,87 @@ function cupSVG(recipe, options = {}) {
   const logoY = v.top + (BOTTOM - v.top) * (v.kind === 'mug' ? 0.8 : 0.76);
   const logoSize = Math.min(19, halfWidthAt(v, logoY) * 0.44);
   const outline = interiorPath(v, 0);
+  const inner = interiorPath(v);
+  const topLayer = layers.length ? layers[layers.length - 1] : null;
 
   const size = nested
     ? `x="${nested.x}" y="${nested.y}" width="${nested.width}" height="${(nested.width / 200) * 280}"`
     : `width="${width}" role="img" aria-label="${esc(description)}"`;
 
-  const handle = `M${CX + v.topHalf - 4},${v.top + 26} c34,-4 40,46 4,${Math.max(60, (BOTTOM - v.top) * 0.55)}`;
+  // where a layer sits: from its top (y) down to the top of the layer below
+  const band = (id) => {
+    const i = layers.findIndex((l) => l.id === id);
+    if (i < 0) return null;
+    return { top: layers[i].y, bottom: i > 0 ? layers[i - 1].y : BOTTOM - 4 };
+  };
+  // a tiny repeatable "random" so the same drink always looks the same
+  const rnd = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+
+  // Milk foam: fine bubbles through the foam layer.
+  const foamBand = band('foam');
+  const bubbles = foamBand && foamBand.bottom - foamBand.top > 3
+    ? Array.from({ length: 34 }, (_, i) => {
+        const y = foamBand.top + 3 + rnd(i + 1) * (foamBand.bottom - foamBand.top - 4);
+        const hw = halfWidthAt(v, y) - 6;
+        const x = CX - hw + rnd(i + 50) * hw * 2;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.7 + rnd(i + 99) * 1.3).toFixed(2)}" fill="#fff" fill-opacity="${(0.45 + rnd(i + 7) * 0.4).toFixed(2)}"/>`;
+      }).join('')
+    : '';
+
+  // Blended drinks: tiny ice crystals all through the drink.
+  const frostLayer = layers.find((l) => l.texture === 'frost');
+  const frost = frostLayer
+    ? Array.from({ length: 60 }, (_, i) => {
+        const y = frostLayer.y + 4 + rnd(i + 300) * (BOTTOM - frostLayer.y - 10);
+        const hw = halfWidthAt(v, y) - 5;
+        const x = CX - hw + rnd(i + 400) * hw * 2;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + rnd(i + 500) * 1.1).toFixed(2)}" fill="${i % 4 ? '#fff' : INK}" fill-opacity="${i % 4 ? 0.55 : 0.12}"/>`;
+      }).join('')
+    : '';
+
+  // Iced drinks: coffee marbling down into the milk, like a fresh iced latte.
+  const swirlBand = band('swirl');
+  const coffee = layers.find((l) => ['espresso', 'coldbrew', 'matcha'].includes(l.id));
+  const marbling = swirlBand && coffee
+    ? [[-30, 0.1, 6], [-6, 0.2, 9], [20, 0.05, 7], [36, 0.3, 5], [-40, 0.45, 4]].map(([x, f, w], i) => {
+        const y0 = swirlBand.top - 4;
+        const h = (swirlBand.bottom - swirlBand.top) * (0.6 + f);
+        return `<path d="M${CX + x},${y0} c${8 - i * 3},${h * 0.3} ${-10 + i * 4},${h * 0.55} ${-2 + i},${h}" fill="none" stroke="${coffee.colour}" stroke-opacity="${0.22 + (i % 2) * 0.1}" stroke-width="${w}" stroke-linecap="round" filter="url(#blur-${uid})"/>`;
+      }).join('')
+    : '';
 
   const sideArt = recipe.art && artPossible(recipe) ? recipe.art : 'none';
-  // Toppings on the surface, keyed so a new one drops in with an animation.
-  const surfaceTop = !cold && !cap && layers.length > 0
-    ? `<ellipse cx="0" cy="1" rx="58" ry="6.5" fill="${recipe.milkMl > 0 ? '#D2A274' : '#9A6035'}"/>
-       ${sideArt !== 'none'
-         ? `<g class="cup-art" transform="scale(1.16 .13)">${latteArtSVG(sideArt, '#D2A274')}</g>`
-         : recipe.milkMl > 0 ? '<path d="M0,5 C-14,0 -16,-4.5 -8,-5.5 C-4,-6 -1,-4.5 0,-3 C1,-4.5 4,-6 8,-5.5 C16,-4.5 14,0 0,5 Z" fill="#FFF8EC"/>' : ''}`
+  // The top of the drink, seen a little from above: crema or microfoam when
+  // hot, a flat glossy disc when cold. Toppings sit on it.
+  const topColour = topLayer ? topLayer.colour : '#ccc';
+  const surfaceTop = layers.length > 0 && !cap
+    ? !cold
+      ? `<ellipse cx="0" cy="1" rx="58" ry="6.5" fill="url(#crema-${uid})"/>
+         ${sideArt !== 'none'
+           ? `<g class="cup-art" transform="scale(1.16 .13)">${latteArtSVG(sideArt, '#C99566')}</g>`
+           : recipe.milkMl > 0 ? '<path d="M0,5 C-14,0 -16,-4.5 -8,-5.5 C-4,-6 -1,-4.5 0,-3 C1,-4.5 4,-6 8,-5.5 C16,-4.5 14,0 0,5 Z" fill="#FFF8EC" opacity=".92"/>' : ''}
+         <ellipse cx="-18" cy="-1.5" rx="16" ry="1.6" fill="#fff" opacity=".35"/>`
+      : `<ellipse cx="0" cy="1" rx="58" ry="6" fill="${topColour}"/>
+         <ellipse cx="0" cy="1" rx="58" ry="6" fill="url(#disc-${uid})"/>`
     : '';
   const cream = cap === 'whipped'
-    ? `<path d="${DOME}" fill="${capColour}" stroke="${INK}" stroke-opacity=".28" stroke-width="1.6" stroke-linejoin="round"/>
-       <path d="${DOME}" fill="${INK}" opacity=".07" clip-path="url(#domelow-${uid})"/>
-       <path d="M-36,-4 c8,-7 17,-5 21,0 M-2,-16 c8,-7 15,-4 17,2 M22,-4 c6,-4 13,-2 15,4" fill="none" stroke="${INK}" stroke-opacity=".12" stroke-width="2" stroke-linecap="round"/>`
-    : cap === 'coldfoam' ? `<rect x="-62" y="-3" width="124" height="17" rx="6" fill="${capColour}"/>` : '';
+    ? `<path d="${DOME}" fill="url(#cream-${uid})"/>
+       <path d="M-40,-8 c8,-8 18,-6 22,0 M-10,-18 c8,-9 17,-6 20,1 M22,-6 c6,-5 14,-3 16,4 M-52,4 c6,-5 14,-4 16,1" fill="none" stroke="#C9B79E" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>
+       <path d="M-30,-12 c6,-5 12,-4 15,0 M0,-22 c4,-3 9,-2 11,1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`
+    : cap === 'coldfoam'
+      ? `<rect x="-62" y="-3" width="124" height="17" rx="6" fill="${capColour}"/>
+         <rect x="-62" y="-3" width="124" height="6" rx="3" fill="#fff" opacity=".7"/>
+         ${Array.from({ length: 16 }, (_, i) => `<circle cx="${-56 + rnd(i + 3) * 112}" cy="${2 + rnd(i + 40) * 9}" r="${0.8 + rnd(i) * 1.2}" fill="#E8D9C2"/>`).join('')}`
+      : '';
 
   const ice = recipe.serve === 'iced' && layers.length > 0
     ? `<g class="cup-layer" data-key="ice" style="transform: translateY(${surface}px)" aria-hidden="true">
-        ${[[-28, 12, 14], [4, 6, -8], [26, 20, 18], [-12, 40, -16], [18, 52, 6]].map(([x, y, rot]) => `
+        ${[[-28, 10, 14], [4, 4, -8], [26, 18, 18], [-12, 38, -16], [18, 50, 6]].map(([x, y, rot]) => `
           <g class="cup-ice-bob" style="animation-delay: ${(x + 40) * -0.04}s"><g transform="rotate(${rot} ${CX + x} ${y + 8})">
-            <rect x="${CX + x - 13}" y="${y - 4}" width="26" height="24" rx="8" fill="#fff" fill-opacity=".32" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"/>
-            <path d="M${CX + x - 7},${y + 1} q4,-2 9,0" stroke="#fff" stroke-opacity=".9" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <rect x="${CX + x - 13}" y="${y - 4}" width="26" height="24" rx="6" fill="url(#ice-${uid})" stroke="#fff" stroke-opacity=".85" stroke-width="1.2"/>
+            <path d="M${CX + x - 13},${y + 4} L${CX + x - 5},${y + 1} L${CX + x + 6},${y + 2} L${CX + x + 13},${y - 2}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>
+            <path d="M${CX + x - 8},${y} q5,-2.5 11,0" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <rect x="${CX + x + 6}" y="${y + 6}" width="5" height="11" rx="2.5" fill="#fff" fill-opacity=".35"/>
           </g></g>`).join('')}
       </g>`
     : '';
@@ -198,56 +252,48 @@ function cupSVG(recipe, options = {}) {
   const holeT = ((v.top - 24) - sy1) / (sy2 - sy1);
   const holeX = sx1 + (sx2 - sx1) * holeT;
   const strawSVG = `<g aria-hidden="true">
-        <line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
-        <line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="#C96A4D" stroke-width="4.6" stroke-linecap="round" stroke-dasharray="9 7"/>
-        <line x1="${sx1 - 1.6}" y1="${sy1 - 4}" x2="${sx2 - 1.6}" y2="${sy2 + 2}" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" stroke-linecap="round"/>
+        <line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="${INK}" stroke-opacity=".5" stroke-width="7.4" stroke-linecap="round"/>
+        <line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="#C96A4D" stroke-width="6" stroke-linecap="round"/>
+        <line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="#FFF8EC" stroke-width="6" stroke-linecap="butt" stroke-dasharray="6 10"/>
+        <line x1="${sx1 - 1.8}" y1="${sy1 - 4}" x2="${sx2 - 1.8}" y2="${sy2 + 2}" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>
       </g>`;
   const lidSVG = !lid ? '' : cold
     ? `<g class="cup-lid" aria-hidden="true">
         ${strawSVG}
-        <path d="M${CX - v.topHalf - 4},${v.top} C${CX - v.topHalf + 4},${v.top - 36} ${CX + v.topHalf - 4},${v.top - 36} ${CX + v.topHalf + 4},${v.top} Z" fill="#fff" fill-opacity=".42" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M${CX - v.topHalf + 8},${v.top - 8} C${CX - v.topHalf + 14},${v.top - 22} ${CX - 8},${v.top - 27} ${CX + 4},${v.top - 27}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2.6" stroke-linecap="round"/>
-        <rect x="${CX - v.topHalf - 8}" y="${v.top - 5}" width="${v.topHalf * 2 + 16}" height="11" rx="5.5" fill="#fff" fill-opacity=".9" stroke="${INK}" stroke-width="1.8"/>
-        <path d="M${CX - v.topHalf - 3},${v.top + 1} H${CX + v.topHalf + 3}" stroke="${INK}" stroke-opacity=".18" stroke-width="2"/>
-        <ellipse cx="${holeX}" cy="${v.top - 24}" rx="8" ry="3" fill="${INK}" fill-opacity=".55"/>
-        <line x1="${holeX - 2}" y1="${v.top - 25}" x2="${holeX + 4}" y2="${v.top - 33}" stroke="#C96A4D" stroke-width="4.6" stroke-linecap="round"/>
+        <path d="M${CX - v.topHalf - 4},${v.top} C${CX - v.topHalf + 4},${v.top - 36} ${CX + v.topHalf - 4},${v.top - 36} ${CX + v.topHalf + 4},${v.top} Z" fill="url(#lidglass-${uid})" stroke="${INK}" stroke-opacity=".55" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M${CX - v.topHalf + 8},${v.top - 8} C${CX - v.topHalf + 14},${v.top - 22} ${CX - 8},${v.top - 27} ${CX + 4},${v.top - 27}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.6" stroke-linecap="round"/>
+        <rect x="${CX - v.topHalf - 8}" y="${v.top - 5}" width="${v.topHalf * 2 + 16}" height="11" rx="5.5" fill="url(#lidrim-${uid})" stroke="${INK}" stroke-opacity=".5" stroke-width="1.2"/>
+        <ellipse cx="${holeX}" cy="${v.top - 24}" rx="8" ry="3" fill="${INK}" fill-opacity=".45"/>
+        <line x1="${holeX - 2}" y1="${v.top - 25}" x2="${holeX + 4}" y2="${v.top - 33}" stroke="#C96A4D" stroke-width="5.6" stroke-linecap="round"/>
       </g>`
     : `<g class="cup-lid" aria-hidden="true">
-        <path d="M${CX - v.topHalf - 6},${v.top + 2} L${CX - v.topHalf + 6},${v.top - 18} L${CX + v.topHalf - 6},${v.top - 18} L${CX + v.topHalf + 6},${v.top + 2} Z" fill="#4B2C20" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M${CX - v.topHalf + 4},${v.top - 2} L${CX - v.topHalf + 11},${v.top - 14}" stroke="#fff" stroke-opacity=".3" stroke-width="2.4" stroke-linecap="round"/>
-        <rect x="${CX - 14}" y="${v.top - 16}" width="28" height="5" rx="2.5" fill="#39261D"/>
-        <rect x="${CX - v.topHalf - 8}" y="${v.top - 3}" width="${v.topHalf * 2 + 16}" height="8" rx="4" fill="#39261D"/>
+        <path d="M${CX - v.topHalf - 6},${v.top + 2} L${CX - v.topHalf + 6},${v.top - 18} L${CX + v.topHalf - 6},${v.top - 18} L${CX + v.topHalf + 6},${v.top + 2} Z" fill="url(#hotlid-${uid})" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M${CX - v.topHalf + 4},${v.top - 2} L${CX - v.topHalf + 11},${v.top - 14}" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="${CX - 14}" y="${v.top - 16}" width="28" height="5" rx="2.5" fill="#24160F"/>
+        <rect x="${CX - v.topHalf - 8}" y="${v.top - 3}" width="${v.topHalf * 2 + 16}" height="8" rx="4" fill="#2E1C14"/>
+        <rect x="${CX - v.topHalf - 6}" y="${v.top - 2.5}" width="${v.topHalf * 2 + 12}" height="2" rx="1" fill="#fff" opacity=".2"/>
       </g>`;
 
-  // The glass itself: a thick base, a bright rim, reflections and, when cold,
-  // beads of condensation running down the outside.
+  // Beads of condensation on a cold glass.
   const droplets = cold && layers.length > 0
-    ? [[0.18, -1, 0.1, 1.9], [0.27, 1, 0.5, 1.5], [0.41, -1, 0.7, 1.7], [0.52, 1, 0.15, 2.1], [0.63, -1, 0.3, 1.6], [0.72, 1, 0.65, 1.8], [0.83, -1, 0.2, 1.5], [0.35, 1, 0.9, 1.3]]
+    ? [[0.18, -1, 0.1, 1.9], [0.27, 1, 0.5, 1.5], [0.41, -1, 0.7, 1.7], [0.52, 1, 0.15, 2.1], [0.63, -1, 0.3, 1.6], [0.72, 1, 0.65, 1.8], [0.83, -1, 0.2, 1.5], [0.35, 1, 0.9, 1.3], [0.47, -1, 1.6, 1.2], [0.58, 1, 1.4, 1.4]]
       .map(([f, side, inward, r]) => {
         const y = v.top + (BOTTOM - v.top) * f;
         const x = CX + side * (halfWidthAt(v, y) - 4 - inward * 5);
-        return `<g class="cup-bead"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.5}" fill="#fff" fill-opacity=".5"/><circle cx="${x - 0.5}" cy="${y - r * 0.5}" r="${r * 0.35}" fill="#fff"/></g>`;
+        return `<g class="cup-bead"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.45}" fill="#fff" fill-opacity=".38" stroke="#fff" stroke-opacity=".6" stroke-width=".5"/><circle cx="${x - 0.5}" cy="${y - r * 0.5}" r="${r * 0.35}" fill="#fff"/></g>`;
       }).join('') +
       [[0.3, -1], [0.58, 1]].map(([f, side]) => {
         const y = v.top + (BOTTOM - v.top) * f;
         const x = CX + side * (halfWidthAt(v, y) - 6);
-        return `<path d="M${x},${y} v${14 + f * 10}" stroke="#fff" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/>`;
+        return `<path d="M${x},${y} v${14 + f * 10}" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" stroke-linecap="round"/>`;
       }).join('')
     : '';
-  const wallR = (f) => { const y = v.top + (BOTTOM - v.top) * f; return [CX + halfWidthAt(v, y) - 9, y]; };
-  const [rx1, ry1] = wallR(0.18), [rx2, ry2] = wallR(0.78);
-  const glassExtras = `
-      <g aria-hidden="true">
-        <g clip-path="url(#in-${uid})">
-          <rect x="0" y="${BOTTOM - 11}" width="200" height="11" fill="#fff" fill-opacity=".3"/>
-          <path d="M${CX - v.bottomHalf},${BOTTOM - 11} H${CX + v.bottomHalf}" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>
-          <ellipse cx="${CX - v.bottomHalf * 0.35}" cy="${BOTTOM - 5}" rx="${v.bottomHalf * 0.3}" ry="2" fill="#fff" fill-opacity=".45"/>
-        </g>
-        <path d="M${rx1},${ry1} L${rx2},${ry2}" stroke="#fff" stroke-opacity=".28" stroke-width="3.4" stroke-linecap="round"/>
-        <ellipse cx="${CX}" cy="${v.top}" rx="${v.topHalf - 3}" ry="4.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.3"/>
 
-        ${droplets}
-      </g>`;
+  // Thick glass: the band between the outside and the inside of the wall.
+  const glassWall = `${outline} ${inner}`;
+  const handle = `M${CX + v.topHalf - 4},${v.top + 26} c36,-6 44,48 4,${Math.max(60, (BOTTOM - v.top) * 0.55)}`;
+  const leftHi = `M${CX - v.topHalf + 9},${v.top + 14} L${CX - v.bottomHalf + 9},${BOTTOM - 16}`;
+  const rightHi = `M${CX + v.topHalf - 11},${v.top + 20} L${CX + v.bottomHalf - 10},${BOTTOM - 30}`;
 
   return `<svg class="cup" viewBox="0 0 200 280" ${size} overflow="visible">
     <style>
@@ -257,47 +303,95 @@ function cupSVG(recipe, options = {}) {
       @keyframes art-fade { from { opacity: 0; } }
       .cup-bead { animation: bead-glint 4s ease-in-out infinite alternate; }
       @keyframes bead-glint { from { opacity: .6; } to { opacity: 1; } }
+      .cup-wisp { animation: cup-wisp 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+      @keyframes cup-wisp {
+        0% { opacity: 0; transform: translateY(8px) scaleX(.9); }
+        35% { opacity: .9; }
+        100% { opacity: 0; transform: translateY(-16px) scaleX(1.25); }
+      }
+      @media (prefers-reduced-motion: reduce) { .cup-ice-bob, .cup-bead, .cup-wisp { animation: none; } }
     </style>
     <defs>
-      <clipPath id="in-${uid}"><path d="${interiorPath(v)}"/></clipPath>
-      <clipPath id="top-${uid}"><path d="${interiorPath(v)}"/><rect x="${CX - v.topHalf + 2}" y="${v.top - 34}" width="${v.topHalf * 2 - 4}" height="36"/></clipPath>
+      <clipPath id="in-${uid}"><path d="${inner}"/></clipPath>
+      <clipPath id="top-${uid}"><path d="${inner}"/><rect x="${CX - v.topHalf + 2}" y="${v.top - 34}" width="${v.topHalf * 2 - 4}" height="36"/></clipPath>
       <clipPath id="dome-${uid}"><path d="${DOME}"/></clipPath>
-      <clipPath id="domelow-${uid}"><rect x="-70" y="0" width="140" height="20"/></clipPath>
       <linearGradient id="fade-${uid}" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".07" stop-color="#fff" stop-opacity="1"/>
       </linearGradient>
       <mask id="soft-${uid}" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#fade-${uid})"/></mask>
-      <filter id="ink-${uid}" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="turbulence" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-      <linearGradient id="sheen-${uid}" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/>
-        <stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/>
+      <filter id="blur-${uid}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <filter id="shadow-${uid}" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+      <!-- round glass: light on the left, shade on the right -->
+      <linearGradient id="shade-${uid}" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".12" stop-color="#fff" stop-opacity=".22"/>
+        <stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".28"/>
       </linearGradient>
+      <linearGradient id="deep-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/>
+      </linearGradient>
+      <linearGradient id="glass-${uid}" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".2" stop-color="#fff" stop-opacity=".22"/>
+        <stop offset=".8" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/>
+      </linearGradient>
+      <linearGradient id="back-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/>
+      </linearGradient>
+      <radialGradient id="crema-${uid}" cx=".45" cy=".4" r=".7">
+        <stop offset="0" stop-color="${recipe.milkMl > 0 ? '#E2BC92' : '#C98E57'}"/>
+        <stop offset=".7" stop-color="${recipe.milkMl > 0 ? '#C99566' : '#9A6035'}"/>
+        <stop offset="1" stop-color="${recipe.milkMl > 0 ? '#9F6C45' : '#6E4022'}"/>
+      </radialGradient>
+      <linearGradient id="disc-${uid}" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".15"/>
+      </linearGradient>
+      <radialGradient id="cream-${uid}" cx=".4" cy=".3" r=".8">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="${capColour || '#FFFBF3'}"/><stop offset="1" stop-color="#E9DCC8"/>
+      </radialGradient>
+      <linearGradient id="ice-${uid}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#EAF5F8" stop-opacity=".28"/><stop offset="1" stop-color="#CFE6EE" stop-opacity=".5"/>
+      </linearGradient>
+      <linearGradient id="lidglass-${uid}" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/>
+      </linearGradient>
+      <linearGradient id="lidrim-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E4DCD2"/>
+      </linearGradient>
+      <linearGradient id="hotlid-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5A3828"/><stop offset="1" stop-color="#3A2218"/>
+      </linearGradient>
+      <radialGradient id="saucer-${uid}" cx=".45" cy=".35" r=".7">
+        <stop offset="0" stop-color="#FFFDF8"/><stop offset=".8" stop-color="#EFE4D3"/><stop offset="1" stop-color="#D8C8B0"/>
+      </radialGradient>
     </defs>
     <g>
-      <ellipse cx="${CX}" cy="${BOTTOM + 8}" rx="${v.bottomHalf + 22}" ry="7" fill="${INK}" opacity=".14"/>
+      <!-- soft shadow on the counter -->
+      <ellipse cx="${CX}" cy="${BOTTOM + 6}" rx="${v.bottomHalf + (v.kind === 'mug' ? 36 : 18)}" ry="7" fill="#1A0F0A" opacity=".35" filter="url(#shadow-${uid})"/>
       ${v.kind === 'mug' ? `
-        <ellipse cx="${CX}" cy="${BOTTOM + 4}" rx="${v.bottomHalf + 26}" ry="9" fill="#4B2C20"/>
-        <path d="${handle}" fill="none" stroke="#39261D" stroke-width="14" stroke-linecap="round"/>
-        <path d="${handle}" fill="none" stroke="#4B2C20" stroke-width="10" stroke-linecap="round"/>` : ''}
+        <!-- saucer -->
+        <ellipse cx="${CX}" cy="${BOTTOM + 3}" rx="${v.bottomHalf + 30}" ry="9" fill="url(#saucer-${uid})" stroke="${INK}" stroke-opacity=".25" stroke-width="1"/>
+        <ellipse cx="${CX}" cy="${BOTTOM + 1}" rx="${v.bottomHalf + 12}" ry="4.5" fill="#000" opacity=".08"/>` : ''}
 
-      <path d="${outline}" fill="#fff" opacity=".5"/>
+      <!-- back of the glass -->
+      <path d="${outline}" fill="url(#back-${uid})"/>
+      <path d="${rimArc(v, true)}" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width="1.2"/>
+      <path d="${rimArc(v, true)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" transform="translate(0 1.4)"/>
 
+      <!-- the drink -->
       <g clip-path="url(#in-${uid})">
         ${[...layers].reverse().map((l, i) => `
           <g class="cup-layer" data-key="layer-${l.id}" style="transform: translateY(${l.y}px)">
             <path d="${WAVE}" fill="${l.colour}" ${i === 0 ? '' : `mask="url(#soft-${uid})"`}/>
           </g>`).join('')}
+        <g aria-hidden="true">${marbling}${bubbles}${frost}</g>
+        ${layers.length ? `<rect x="0" y="0" width="200" height="280" fill="url(#deep-${uid})" class="cup-layer" style="transform: translateY(${surface}px)"/>` : ''}
         ${ice}
-        <rect x="0" y="0" width="200" height="280" fill="url(#sheen-${uid})"/>
+        <rect x="0" y="0" width="200" height="280" fill="url(#shade-${uid})"/>
       </g>
 
-      <path d="${rimArc(v, true)}" fill="none" stroke="${INK}" stroke-width="2.2" filter="url(#ink-${uid})"/>
-
+      <!-- the top of the drink and its toppings -->
       <g clip-path="url(#top-${uid})">
-        <g class="cup-layer" style="transform: translate(${CX}px, ${surface}px) scale(${s})" filter="url(#ink-${uid})">
+        <g class="cup-layer" style="transform: translate(${CX}px, ${surface}px) scale(${s})">
           ${surfaceTop}
           ${cream}
           <g ${cap === 'whipped' ? `clip-path="url(#dome-${uid})"` : ''}>
@@ -307,29 +401,36 @@ function cupSVG(recipe, options = {}) {
         </g>
       </g>
 
+      ${v.kind === 'mug' ? `
+        <!-- glass handle -->
+        <path d="${handle}" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width="13" stroke-linecap="round"/>
+        <path d="${handle}" fill="none" stroke="#FBF6EE" stroke-opacity=".75" stroke-width="10.5" stroke-linecap="round"/>
+        <path d="${handle}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" transform="translate(-1.5 -1)"/>` : ''}
+
+      <!-- the glass wall, its thick base and reflections -->
+      <path d="${glassWall}" fill="url(#glass-${uid})" fill-rule="evenodd"/>
       <g clip-path="url(#in-${uid})">
-        <rect x="0" y="${v.top}" width="200" height="${Math.max(0, surface - v.top + 12)}" fill="url(#sheen-${uid})"/>
+        <rect x="0" y="${BOTTOM - 13}" width="200" height="13" fill="#fff" fill-opacity=".38"/>
+        <path d="M${CX - v.bottomHalf},${BOTTOM - 13} H${CX + v.bottomHalf}" stroke="#fff" stroke-opacity=".8" stroke-width="1.2"/>
+        <ellipse cx="${CX - v.bottomHalf * 0.3}" cy="${BOTTOM - 6}" rx="${v.bottomHalf * 0.35}" ry="2.2" fill="#fff" fill-opacity=".55"/>
       </g>
-      <path d="M${CX - v.topHalf + 13},${v.top + 18} L${CX - v.topHalf + 10 + (v.topHalf - v.bottomHalf) * 0.5},${(v.top + BOTTOM) / 2}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-      <g filter="url(#ink-${uid})">
-        <path d="${wallPath(v)}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="${wallPath(v)}" fill="none" stroke="${INK}" stroke-opacity=".3" stroke-width="1.2" stroke-linejoin="round" transform="translate(1.6 -1.2)"/>
-        <path d="${rimArc(v, false)}" fill="none" stroke="${INK}" stroke-width="2.2"/>
-      </g>
+      <path d="${leftHi}" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round" filter="url(#blur-${uid})"/>
+      <path d="${leftHi}" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="${rightHi}" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+      <path d="${wallPath(v)}" fill="none" stroke="${INK}" stroke-opacity=".55" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${rimArc(v, false)}" fill="none" stroke="${INK}" stroke-opacity=".5" stroke-width="1.4"/>
+      <path d="${rimArc(v, false)}" fill="none" stroke="#fff" stroke-width="1.6" transform="translate(0 -1.2)"/>
 
-      <text x="${CX}" y="${logoY}" text-anchor="middle" class="cup-logo" font-size="${logoSize}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke" transform="translate(${logoY * 0.2126} 0) skewX(-12)">REMIX</text>
+      <text x="${CX}" y="${logoY}" text-anchor="middle" class="cup-logo" font-size="${logoSize}" stroke="${INK}" stroke-opacity=".45" stroke-width="2" stroke-linejoin="round" paint-order="stroke" transform="translate(${logoY * 0.2126} 0) skewX(-12)">REMIX</text>
 
-      ${glassExtras}
+      ${droplets}
 
       ${lidSVG}
 
       ${!cold && layers.length > 0 && !lid ? `
-        <g class="cup-steam" aria-hidden="true" stroke="${INK}" stroke-opacity=".35" stroke-width="2.4" fill="none" stroke-linecap="round">
-          <path d="M${CX - 16},${v.top - 14} c-8,-10 8,-16 0,-28"/>
-          <path d="M${CX + 2},${v.top - 10} c-8,-12 8,-18 0,-32"/>
-          <path d="M${CX + 20},${v.top - 14} c-8,-10 8,-16 0,-28"/>
-          <path d="M${CX - 30},${v.top - 8} c-6,-8 6,-12 0,-22" stroke-opacity=".6"/>
-          <path d="M${CX + 36},${v.top - 8} c-6,-8 6,-12 0,-22" stroke-opacity=".6"/>
+        <g class="cup-vapour" aria-hidden="true" fill="none" stroke-linecap="round" filter="url(#blur-${uid})">
+          ${[[-18, 0, 30], [2, 0.9, 36], [20, 1.7, 28]].map(([x, d, h]) => `
+            <path class="cup-wisp" style="animation-delay: ${d}s" d="M${CX + x},${v.top - 8} c-9,-${h * 0.3} 9,-${h * 0.55} 0,-${h}" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>`).join('')}
         </g>` : ''}
 
       ${overflow ? `
@@ -349,23 +450,33 @@ const ART_LABELS = { none: 'None', heart: 'Heart', tulip: 'Tulip', rosetta: 'Ros
 
 // Each pattern is drawn inside a circle of radius 50. The same drawing is used
 // from above (big) and from the side (squashed flat onto the surface).
+// Milk foam is never razor sharp, so every pattern gets soft edges and a
+// faint tan ring where the foam meets the crema.
 function latteArtSVG(kind, bg = '#D2A274') {
-  const W = '#FFF8EC';
+  const W = '#FFF7EA';
+  const ring = mixColours([{ colour: bg, ml: 1 }, { colour: W, ml: 1.4 }]);
+  const soft = (inner) => `<g filter="url(#latte-soft)">${inner}</g>`;
+  const defs = '<defs><filter id="latte-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".6"/></filter></defs>';
   if (kind === 'heart') {
-    const heart = (k, fill) => `<path d="M0,36 C-34,14 -34,-18 -15,-18 C-6,-18 0,-11 0,-4 C0,-11 6,-18 15,-18 C34,-18 34,14 0,36 Z" transform="translate(0 9) scale(${k}) translate(0 -9)" fill="${fill}"/>`;
-    return heart(1, W) + heart(0.74, bg) + heart(0.52, W) + heart(0.3, bg) + `<path d="M0,-10 L0,44" stroke="${bg}" stroke-width="1.8" stroke-linecap="round"/>`;
+    const heart = (k, fill) => `<path d="M0,36 C-36,12 -36,-20 -15,-20 C-6,-20 0,-12 0,-5 C0,-12 6,-20 15,-20 C36,-20 36,12 0,36 Z" transform="translate(0 8) scale(${k}) translate(0 -8)" fill="${fill}"/>`;
+    return defs + soft(heart(1.04, ring) + heart(1, W) + heart(0.78, ring) + heart(0.72, W) + heart(0.5, ring) + heart(0.44, W)
+      + `<path d="M0,-14 C-1,4 1,22 0,44" fill="none" stroke="${bg}" stroke-width="1.6" stroke-linecap="round"/>`);
   }
   if (kind === 'tulip') {
-    const petal = (cy, rx, ry) => `<ellipse cx="0" cy="${cy}" rx="${rx}" ry="${ry}" fill="${W}" stroke="${bg}" stroke-width="2.2"/>`;
-    return petal(24, 28, 11) + petal(10, 24, 10) + petal(-4, 19, 9) + petal(-17, 13, 8) + petal(-28, 7, 6) +
-      `<path d="M0,-34 L0,44" stroke="${bg}" stroke-width="1.8" stroke-linecap="round"/>`;
+    // stacked pushes, each one a crescent that wraps the one above
+    const push = (cy, rx, ry) => `<ellipse cx="0" cy="${cy}" rx="${rx + 1.5}" ry="${ry + 1.5}" fill="${ring}"/><ellipse cx="0" cy="${cy}" rx="${rx}" ry="${ry}" fill="${W}"/>`;
+    return defs + soft(push(24, 29, 13) + push(9, 25, 11) + push(-5, 20, 10) + push(-18, 15, 8) + push(-29, 9, 6)
+      + `<path d="M0,-36 C-1,-6 1,20 0,44" fill="none" stroke="${bg}" stroke-width="1.6" stroke-linecap="round"/>`);
   }
   if (kind === 'rosetta') {
-    const leaves = Array.from({ length: 8 }, (_, i) => {
-      const y = 30 - i * 8, w = 30 - i * 2.6;
-      return `<path d="M${-w},${y - 9} Q0,${y + 9} ${w},${y - 9}" fill="none" stroke="${W}" stroke-width="5.2" stroke-linecap="round"/>`;
+    // a fern: leaves get smaller towards the top, then a little heart caps it
+    const leaves = Array.from({ length: 9 }, (_, i) => {
+      const y = 32 - i * 7.6, w = 31 - i * 2.6;
+      return `<path d="M${-w},${y - 8} Q0,${y + 9} ${w},${y - 8}" fill="none" stroke="${ring}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M${-w},${y - 8} Q0,${y + 9} ${w},${y - 8}" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`;
     }).join('');
-    return leaves + `<path d="M0,-34 L0,42" stroke="${bg}" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="0" cy="-36" rx="7" ry="6" fill="${W}"/>`;
+    return defs + soft(leaves + `<path d="M0,-46 C-7,-46 -9,-40 -5,-37 L0,-33 L5,-37 C9,-40 7,-46 0,-46 Z" fill="${W}"/>`
+      + `<path d="M0,-38 C-1,-8 1,18 0,44" fill="none" stroke="${bg}" stroke-width="1.5" stroke-linecap="round"/>`);
   }
   return '';
 }
@@ -375,37 +486,58 @@ function cupTopSVG(recipe) {
   const layers = cupLayers(recipe);
   const kind = recipe.art && artPossible(recipe) ? recipe.art : 'none';
   const crema = mixColours([{ colour: layers[0] ? layers[0].colour : '#4A2A1C', ml: 1 }, { colour: '#E3B98C', ml: 1.7 }]);
-  const edge = mixColours([{ colour: crema, ml: 1 }, { colour: '#4A2A1C', ml: 0.5 }]);
+  const edge = mixColours([{ colour: crema, ml: 1 }, { colour: '#4A2A1C', ml: 0.7 }]);
+  const light = mixColours([{ colour: crema, ml: 1 }, { colour: '#FFF1DC', ml: 0.5 }]);
+  // tiny bubbles and speckles in the crema
+  const rnd = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const speckles = Array.from({ length: 70 }, (_, i) => {
+    const a = rnd(i) * Math.PI * 2, d = 40 + rnd(i + 70) * 118;
+    return `<circle cx="${(300 + Math.cos(a) * d).toFixed(1)}" cy="${(300 + Math.sin(a) * d).toFixed(1)}" r="${(0.6 + rnd(i + 140) * 1.4).toFixed(2)}" fill="${i % 3 ? edge : '#fff'}" opacity="${i % 3 ? 0.35 : 0.5}"/>`;
+  }).join('');
   return `<svg class="stage-svg cup-top" viewBox="0 0 600 600" role="img" aria-label="Your coffee from above${kind !== 'none' ? `, with a ${kind} in the foam` : ''}">
     <style>
-      .art-in { transform-box: fill-box; transform-origin: center; animation: art-in 800ms cubic-bezier(.22, 1.2, .36, 1) both; }
-      @keyframes art-in { from { opacity: 0; transform: scale(.45) rotate(-8deg); } }
-      .top-steam path { animation: steam 2.6s ease-in-out infinite; }
+      .art-in { transform-box: fill-box; transform-origin: 50% 85%; animation: art-in 1100ms cubic-bezier(.22, 1, .36, 1) both; }
+      @keyframes art-in { 0% { opacity: 0; transform: scale(.15) translateY(30px); } 35% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+      .art-ripple { transform-box: fill-box; transform-origin: center; animation: art-ripple 1200ms ease-out both; }
+      @keyframes art-ripple { 0% { opacity: .7; transform: scale(.2); } 100% { opacity: 0; transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .art-in, .art-ripple { animation: none; } }
     </style>
     <defs>
-      <radialGradient id="crema-top" cx=".42" cy=".38" r=".75">
-        <stop offset="0" stop-color="${crema}"/><stop offset=".7" stop-color="${crema}"/><stop offset="1" stop-color="${edge}"/>
+      <radialGradient id="crema-top" cx=".42" cy=".38" r=".72">
+        <stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${crema}"/><stop offset=".9" stop-color="${edge}"/><stop offset="1" stop-color="${edge}"/>
       </radialGradient>
-      <radialGradient id="saucer-top" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFFCF6"/><stop offset="1" stop-color="#E2D4C1"/></radialGradient>
+      <radialGradient id="saucer-top" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFFEFB"/><stop offset=".75" stop-color="#F3EADD"/><stop offset="1" stop-color="#D9C9B2"/></radialGradient>
+      <radialGradient id="well-top" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient>
+      <radialGradient id="rim-top" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".85" stop-color="#F4EEE5"/><stop offset="1" stop-color="#D8CBB8"/></radialGradient>
+      <radialGradient id="wall-top" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#E9DCC8"/><stop offset="1" stop-color="#FFFFFF"/></radialGradient>
+      <filter id="top-shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+      <filter id="top-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
     </defs>
-    <ellipse cx="300" cy="318" rx="262" ry="258" fill="${INK}" opacity=".14"/>
-    <circle cx="300" cy="300" r="256" fill="url(#saucer-top)" stroke="${INK}" stroke-width="3.5"/>
-    <circle cx="300" cy="300" r="222" fill="none" stroke="${INK}" stroke-opacity=".14" stroke-width="2"/>
-    <path d="M470,262 c64,-12 82,52 8,76 l-12,-30 c28,-8 24,-26 6,-22 Z" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
-    <circle cx="300" cy="300" r="196" fill="#fff" stroke="${INK}" stroke-width="4"/>
-    <circle cx="300" cy="300" r="178" fill="#EFE0C9" stroke="${INK}" stroke-opacity=".3" stroke-width="2"/>
-    <circle cx="300" cy="300" r="166" fill="url(#crema-top)" stroke="${INK}" stroke-opacity=".35" stroke-width="2"/>
-    <g transform="translate(300 300) scale(3.1)">
+    <!-- saucer -->
+    <ellipse cx="306" cy="316" rx="258" ry="254" fill="#3A2218" opacity=".28" filter="url(#top-shadow)"/>
+    <circle cx="300" cy="300" r="256" fill="url(#saucer-top)" stroke="#CDBBA2" stroke-width="2"/>
+    <circle cx="300" cy="300" r="214" fill="url(#well-top)"/>
+    <circle cx="300" cy="300" r="214" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>
+    <!-- handle -->
+    <path d="M478,270 C540,262 548,338 478,332" fill="none" stroke="#D8CBB8" stroke-width="26" stroke-linecap="round"/>
+    <path d="M478,270 C540,262 548,338 478,332" fill="none" stroke="#FFFDF8" stroke-width="20" stroke-linecap="round"/>
+    <path d="M486,274 C528,272 534,300 528,306" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <!-- cup: rim, inner wall, then the coffee -->
+    <circle cx="306" cy="310" r="196" fill="#3A2218" opacity=".25" filter="url(#top-shadow)"/>
+    <circle cx="300" cy="300" r="196" fill="url(#rim-top)" stroke="#CDBBA2" stroke-width="1.5"/>
+    <circle cx="300" cy="300" r="180" fill="url(#wall-top)"/>
+    <circle cx="300" cy="300" r="166" fill="url(#crema-top)"/>
+    ${speckles}
+    <circle cx="300" cy="300" r="166" fill="none" stroke="${edge}" stroke-width="5" opacity=".55" filter="url(#top-blur)"/>
+    ${kind !== 'none' ? `<circle class="art-ripple" data-key="ripple-${kind}" cx="300" cy="300" r="150" fill="none" stroke="#FFF7EA" stroke-width="3"/>` : ''}
+    <g transform="translate(300 304) scale(3)">
       <g class="art-in" data-key="art-${kind}">${latteArtSVG(kind, crema)}</g>
     </g>
-    <path d="M168,250 A150,150 0 0 1 300,150" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round"/>
-    <path d="M118,300 A182,182 0 0 1 190,150" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
-    <g class="top-steam" aria-hidden="true" fill="none" stroke="${INK}" stroke-opacity=".22" stroke-width="5" stroke-linecap="round">
-      <path d="M250,110 c-14,-18 14,-30 0,-56"/><path d="M300,100 c-14,-20 14,-32 0,-62"/><path d="M350,110 c-14,-18 14,-30 0,-56"/>
-    </g>
+    <!-- reflections on the coffee and the rim -->
+    <path d="M178,236 A140,140 0 0 1 300,160" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="10" stroke-linecap="round" filter="url(#top-blur)"/>
+    <path d="M120,290 A182,182 0 0 1 206,142" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
   </svg>`;
 }
-
 
 // A small top-down badge of the latte art, shown beside the cup in the normal view.
 function artInsetSVG(recipe, cx, cy, r) {
@@ -414,8 +546,11 @@ function artInsetSVG(recipe, cx, cy, r) {
   const crema = mixColours([{ colour: layers[0] ? layers[0].colour : '#4A2A1C', ml: 1 }, { colour: '#E3B98C', ml: 1.7 }]);
   const k = r / 56;
   return `<g aria-hidden="true" transform="translate(${cx} ${cy})">
-    <circle r="${r + 7}" fill="#FFFCF6" stroke="${INK}" stroke-width="2.4"/>
-    <circle r="${r}" fill="${crema}" stroke="${INK}" stroke-opacity=".4" stroke-width="1.4"/>
+    <circle r="${r + 8}" fill="#1A0F0A" opacity=".3" transform="translate(2 4)"/>
+    <circle r="${r + 8}" fill="#FFFCF6" stroke="#CDBBA2" stroke-width="1.5"/>
+    <circle r="${r + 2}" fill="#EFE4D3"/>
+    <circle r="${r}" fill="${crema}"/>
+    <circle r="${r}" fill="none" stroke="#4A2A1C" stroke-opacity=".35" stroke-width="3"/>
     <g transform="scale(${k})"><g data-key="inset-${recipe.art}">${latteArtSVG(recipe.art, crema)}</g></g>
   </g>`;
 }

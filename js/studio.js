@@ -157,23 +157,84 @@ function stepper({ label, value, unit = '', step = 1, min = 0, max = Infinity, f
 
 const chip = (label, pressed, attrs = '') => `<button type="button" class="chip" aria-pressed="${pressed}" ${attrs}>${label}</button>`;
 
-// Syrups as a shelf of hand-drawn pump bottles.
+// Syrups as a shelf of glass pump bottles.
 function bottle(colour, label, tilt) {
-  const light = ['#EFD9A0', '#F2E6CF'].includes(colour);
   const short = label.replace(' choc.', '').replace('.', '');
-  const fit = short.length > 6 ? 'textLength="38" lengthAdjust="spacingAndGlyphs"' : '';
+  const fit = short.length > 6 ? 'textLength="36" lengthAdjust="spacingAndGlyphs"' : '';
+  const id = `b${short.replace(/\W/g, '')}`;
+  const deep = mixColours([{ colour, ml: 1 }, { colour: '#2A1209', ml: 0.35 }]);
   return `<svg viewBox="0 0 80 150" class="bottle-svg" aria-hidden="true" style="transform: rotate(${tilt}deg)">
+    <defs>
+      <linearGradient id="${id}-glass" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".2" stop-color="#fff" stop-opacity=".1"/>
+        <stop offset=".85" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/>
+      </linearGradient>
+      <linearGradient id="${id}-syrup" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="${deep}"/><stop offset=".3" stop-color="${colour}"/><stop offset=".7" stop-color="${colour}"/><stop offset="1" stop-color="${deep}"/>
+      </linearGradient>
+      <linearGradient id="${id}-steel" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8F8479"/><stop offset=".35" stop-color="#FBF8F3"/><stop offset=".7" stop-color="#C9BFB4"/><stop offset="1" stop-color="#857A70"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="40" cy="145" rx="24" ry="3.5" fill="#39261D" opacity=".18"/>
     <g class="pump">
-      <path d="M40,8 H62 Q66,8 66,12 V16 H40 Z" fill="#39261D" stroke="${LINE}" stroke-width="2.2" stroke-linejoin="round"/>
-      <rect x="33" y="14" width="14" height="12" rx="3" fill="#39261D" stroke="${LINE}" stroke-width="2.2"/>
-      <rect x="37" y="26" width="6" height="14" fill="#C9C2D6" stroke="${LINE}" stroke-width="1.8"/>
+      <path d="M38,7 H63 Q67,7 67,11 V15 H38 Z" fill="#2A1B14"/>
+      <rect x="32" y="12" width="16" height="13" rx="3.5" fill="#2A1B14"/>
+      <rect x="34" y="13" width="4" height="10" rx="2" fill="#fff" opacity=".18"/>
+      <rect x="37" y="25" width="6" height="15" fill="url(#${id}-steel)"/>
     </g>
-    <rect x="29" y="38" width="22" height="10" rx="3" fill="#4B2C20" stroke="${LINE}" stroke-width="2.2"/>
-    <path d="M30,48 Q30,56 20,62 Q14,66 14,76 V136 Q14,144 22,144 H58 Q66,144 66,136 V76 Q66,66 60,62 Q50,56 50,48 Z" fill="#FFFBF4" fill-opacity=".55" stroke="${LINE}" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M17,84 q8,-3 16,0 t16,0 t15,0 V136 Q63,141 58,141 H22 Q17,141 17,136 Z" fill="${colour}" stroke="${LINE}" stroke-width="1.2" stroke-opacity=".5"/>
-    <rect x="18" y="96" width="44" height="30" rx="4" fill="#F4E7D2" stroke="${LINE}" stroke-width="2" transform="rotate(-2 40 111)"/>
-    <text x="40" y="115" text-anchor="middle" class="bottle-label" transform="rotate(-2 40 111)" ${fit}>${short}</text>
-    <path d="M22,72 Q20,90 22,104" stroke="#fff" stroke-width="3.4" stroke-linecap="round" fill="none" opacity="${light ? 0.9 : 0.7}"/>
+    <rect x="28" y="37" width="24" height="11" rx="3" fill="#2A1B14"/>
+    <path d="M30,48 Q30,56 20,62 Q14,66 14,76 V136 Q14,144 22,144 H58 Q66,144 66,136 V76 Q66,66 60,62 Q50,56 50,48 Z" fill="#FFFDF8" fill-opacity=".4" stroke="#39261D" stroke-opacity=".55" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M17,70 Q40,67 63,70 V136 Q63,141 58,141 H22 Q17,141 17,136 Z" fill="url(#${id}-syrup)"/>
+    <ellipse cx="40" cy="70" rx="23" ry="2.6" fill="#fff" opacity=".35"/>
+    <rect x="20" y="98" width="40" height="24" rx="3" fill="#FBF5EA"/>
+    <rect x="20" y="98" width="40" height="6" rx="2" fill="#4B2C20"/>
+    <text x="40" y="103" text-anchor="middle" class="bottle-brand">REMIX</text>
+    <text x="40" y="116" text-anchor="middle" class="bottle-label" ${fit}>${short}</text>
+    <path d="M30,48 Q30,56 20,62 Q14,66 14,76 V136 Q14,144 22,144 H58 Q66,144 66,136 V76 Q66,66 60,62 Q50,56 50,48 Z" fill="url(#${id}-glass)"/>
+    <path d="M21,72 Q19,100 21,134" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85"/>
+    <path d="M60,76 V132" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>
+  </svg>`;
+}
+
+// A small glass of coffee for each cup size: the bigger the size, the taller and wider the glass.
+function sizeCupSVG(id) {
+  const k = { small: 0.74, medium: 0.87, large: 1 }[id] || 1;
+  const top = 80 - 74 * k, hwTop = 26 * k + 4, hwBot = 18 * k + 3;
+  const path = `M${30 - hwTop},${top} L${30 - hwBot},74 Q${30 - hwBot},78 ${30 - hwBot + 4},78 H${30 + hwBot - 4} Q${30 + hwBot},78 ${30 + hwBot},74 L${30 + hwTop},${top} Z`;
+  const fill = top + (78 - top) * 0.22;
+  const mid = top + (78 - top) * 0.55;
+  return `<svg viewBox="0 0 60 84" aria-hidden="true">
+    <defs>
+      <clipPath id="sz-${id}"><path d="${path}"/></clipPath>
+      <linearGradient id="sz-shade-${id}" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="30" cy="80" rx="${hwBot + 6}" ry="2.6" fill="#39261D" opacity=".18"/>
+    <path d="${path}" fill="#fff" fill-opacity=".55"/>
+    <g clip-path="url(#sz-${id})">
+      <rect x="0" y="${fill}" width="60" height="84" fill="#D9B48A"/>
+      <rect x="0" y="${mid}" width="60" height="84" fill="#A86E43"/>
+      <rect x="0" y="${78 - (78 - top) * 0.18}" width="60" height="84" fill="#5A3422"/>
+      <rect x="0" y="${fill}" width="60" height="4" fill="#F7EBDA"/>
+      <rect x="0" y="0" width="60" height="84" fill="url(#sz-shade-${id})"/>
+    </g>
+    <path d="${path}" fill="none" stroke="#4B2C20" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M${30 - hwTop + 4},${top + 5} L${30 - hwBot + 4},70" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+    <ellipse cx="30" cy="${top}" rx="${hwTop}" ry="2" fill="none" stroke="#4B2C20" stroke-width="1.2"/>
+  </svg>`;
+}
+
+// A latte-art choice: the cup seen from above with the pattern in the foam.
+function artTileSVG(id) {
+  return `<svg viewBox="-60 -60 120 120" width="64" height="64" aria-hidden="true">
+    <circle r="57" fill="#FFFDF8" stroke="#CDBBA2" stroke-width="1.5"/>
+    <circle r="50" fill="#EFE4D3"/>
+    <circle r="46" fill="#B98559"/>
+    <circle r="46" fill="none" stroke="#5A3422" stroke-opacity=".45" stroke-width="3"/>
+    <g transform="scale(.86)">${latteArtSVG(id, '#B98559')}</g>
+    <path d="M-40,-14 A42,42 0 0 1 -14,-40" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
   </svg>`;
 }
 
@@ -185,7 +246,7 @@ function sizePanel() {
     <div class="size-grid">
       ${Object.entries(SIZES).map(([id, sz]) => `
         <button type="button" class="size-card ${r.size === id ? 'is-on' : ''}" aria-pressed="${r.size === id}" data-set="size" data-to="${id}">
-          <span class="size-cup size-${id}" aria-hidden="true"></span>
+          <span class="size-cup size-${id} has-art" aria-hidden="true">${sizeCupSVG(id)}</span>
           <span class="size-name">${sz.label}</span>
           <span class="size-ml">${sz.ml} ml</span>
         </button>`).join('')}
@@ -315,7 +376,7 @@ function artPanel() {
   const ok = artPossible(r);
   const cur = r.art || 'none';
   const tile = (id) => `<button type="button" class="size-card ${cur === id ? 'is-on' : ''}" aria-pressed="${cur === id}" data-set="art" data-to="${id}" ${ok ? '' : 'disabled style="opacity:.45;cursor:not-allowed"'}>
-      <svg viewBox="-56 -56 112 112" width="64" height="64" aria-hidden="true"><circle r="54" fill="#D2A274" stroke="#39261D" stroke-width="2.5"/>${latteArtSVG(id, '#D2A274')}</svg>
+      ${artTileSVG(id)}
       <span class="size-name">${ART_LABELS[id]}</span>
     </button>`;
   return `<h2>Choose your latte art.</h2>
