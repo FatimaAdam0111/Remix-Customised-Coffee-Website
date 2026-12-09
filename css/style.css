@@ -1196,3 +1196,94 @@ html, body { overflow-x: clip; }
 @media (max-width: 920px) {
   .stage-art { height: min(calc(100vw - 60px), 62vh, 460px); }
 }
+
+
+/* ===== Customise: phone and tablet layout (stacked screens) =====
+   Paste at the very END of css/style.css. Only affects screens 920px wide or less,
+   so the laptop layout is not touched. */
+@media (max-width: 920px) {
+  /* slimmer header on this page so the machine and the choices get more room */
+  body:has(.studio) .header-inner { min-height: 52px; }
+  body:has(.studio) .wordmark { font-size: 24px !important; }
+
+  .studio { gap: var(--space-3); padding-block: var(--space-2) var(--space-5); }
+
+  /* The machine and cup stay pinned at the top while you pick, so you never scroll back up to see them. */
+  .stage {
+    position: sticky; top: 52px; z-index: 20;
+    gap: 6px; padding: 8px 12px; border-radius: var(--radius-m);
+    background-color: var(--grape-soft);
+  }
+  .stage-head { align-items: center; gap: var(--space-2); }
+  .stage-head .eyebrow { display: none; }
+  .stage-name { font-size: 1.15rem; line-height: 1.1; margin: 0; }
+  .stage-price { margin: 0; padding: 3px 10px; font-size: .95rem; transform: none; }
+  .stage-art { height: clamp(150px, 26vh, 240px); min-height: 0; }
+  .stage-foot { flex-direction: row; align-items: center; gap: var(--space-2); min-height: 0; flex-wrap: wrap; }
+  .stage-foot .meters { flex: 1 1 140px; }
+  .stage-tools { gap: 4px; }
+  .tool-btn { min-height: 32px; padding: 0 10px; font-size: 13px; }
+
+  /* progress and step numbers take less height */
+  .flow-progress { margin-bottom: var(--space-3); }
+  .flow-top { margin-bottom: 4px; }
+  .flow-jump { margin-top: var(--space-2); }
+  .flow-jump .step-tab { padding: 2px 0; }
+
+  /* smaller headings and gaps inside each step */
+  .step-panel { gap: var(--space-3); }
+  .step-panel h2 { font-size: 1.5rem; }
+  .step-panel .lede { font-size: .95rem; margin: -4px 0 0; }
+
+  /* choices sit side by side instead of in one long column */
+  .base-grid { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .base-card { grid-template-columns: 1fr; grid-template-rows: auto; justify-items: center; text-align: center; padding: 10px 6px; row-gap: 4px; }
+  .base-card img { grid-row: auto; width: 56px; height: 56px; }
+  .base-card-name { font-size: 1.1rem; align-self: auto; }
+  .base-card-note { font-size: 12px; align-self: auto; }
+  .review-list { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .review-list div { padding: 10px 12px; }
+
+  .stepper { grid-template-columns: 1fr auto; padding: 10px 14px; }
+  .stepper-controls { justify-content: flex-end; }
+  .stepper-btn { width: 44px; height: 44px; }
+  .stepper-value { min-width: 56px; }
+
+  .size-card { padding: var(--space-3) var(--space-2); }
+
+  .syrup-shelf { grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-bottom: var(--space-2); }
+  .bottle { padding: 4px 2px 6px; }
+  .bottle-svg { width: 52px; }
+
+  .topping-tray { grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  .topping-bowl { width: 64px; }
+  .topping-name { margin-top: 4px; font-size: 13px; }
+
+  .segmented { gap: 6px; }
+  .preset-strip > li { flex-basis: 110px; }
+  .sum li { padding: 8px 14px; }
+  .save-row { flex-direction: row; }
+
+  /* Back / Subtotal / Next stay at the bottom of the screen, above the tab bar */
+  .step-footer.flow-nav {
+    position: sticky; bottom: 0; z-index: 15; margin-top: var(--space-4);
+    padding: 8px 4px; background: var(--cream); border-top: 1px solid rgba(75, 44, 32, .12);
+  }
+  .step-messages { max-height: 24vh; overflow-y: auto; }
+  .message { padding: 8px 12px 8px 8px; gap: 8px; line-height: 1.3; }
+  .message-tag { padding: 4px 9px 5px; font-size: 13px; }
+}
+
+/* phones: the tab bar is fixed at the bottom, so the Back / Next bar sits just above it */
+@media (max-width: 820px) {
+  .step-footer.flow-nav { bottom: 84px; }
+  body:has(.studio) { padding-bottom: 96px; }
+}
+
+/* small phones: a little tighter again */
+@media (max-width: 400px) {
+  .stage-art { height: clamp(130px, 22vh, 190px); }
+  .stage-name { font-size: 1.05rem; }
+  .topping-bowl { width: 56px; }
+  .bottle-svg { width: 46px; }
+}
