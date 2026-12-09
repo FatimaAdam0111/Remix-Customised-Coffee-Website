@@ -1510,3 +1510,81 @@ html, body { overflow-x: clip; }
   .stage-name { font-size: 1rem; }
   .tool-btn { padding: 0 6px; font-size: 10.5px; }
 }
+
+/* ===== Customise on phones, round 4: whole machine box pinned + compact choices =====
+   Only screens 920px wide or less are affected. */
+@media (max-width: 920px) {
+  /* Pin the whole box (name, machine, cup, meter) just under the header.
+     js/studio.js keeps --header-h equal to the header's real height, which is
+     taller on phones because of the second row of links. */
+  .stage {
+    top: var(--header-h, 52px);
+    z-index: 30;
+    box-shadow: 0 -12px 0 0 var(--cream), 0 6px 14px -8px rgba(75, 44, 32, .35);
+  }
+  .stage-art { height: clamp(130px, 21vh, 190px); }
+
+  /* --- smaller choice boxes --- */
+  .step-panel h2 { font-size: 1.15rem; }
+  .step-panel .lede { font-size: 12px; }
+
+  /* cup size */
+  .size-grid { gap: 8px; }
+  .size-card { padding: 8px 4px; gap: 2px; border-radius: var(--radius-m); }
+  .size-cup { border-width: 2px; margin-bottom: 4px; }
+  .size-small { width: 22px; height: 26px; }
+  .size-medium { width: 26px; height: 34px; }
+  .size-large { width: 30px; height: 42px; }
+  .size-name { font-size: 1rem; }
+  .size-ml { font-size: 11px; }
+
+  /* bases: picture on the left, name on the right, small rows */
+  .base-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .base-card {
+    grid-template-columns: auto 1fr; grid-template-rows: auto auto; justify-items: start; text-align: left;
+    column-gap: 8px; row-gap: 0; padding: 6px 8px; box-shadow: none; border-color: rgba(75, 44, 32, .15);
+  }
+  .base-card img { grid-row: 1 / 3; width: 34px; height: 34px; }
+  .base-card-name { font-size: .95rem; line-height: 1.1; }
+  .base-card-note { font-size: 10.5px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* starting presets */
+  .preset-strip { gap: 8px; padding-bottom: 8px; }
+  .preset-strip > li { flex-basis: 76px; }
+  .preset { gap: 4px; font-size: 11.5px; }
+  .preset img { border-radius: 14px; }
+
+  /* chips (hot/iced, milk, foam ...) */
+  .field { gap: 6px; }
+  .field legend { margin-bottom: 4px; font-size: 14px; }
+  .segmented { gap: 6px; }
+  .segmented .chip { min-height: 34px; padding: 0 12px; font-size: 13px; }
+
+  /* shots / pumps steppers */
+  .stepper { padding: 6px 10px; gap: 2px 10px; }
+  .stepper-label { font-size: 14px; }
+  .stepper-hint { font-size: 11px; }
+  .stepper-btn { width: 34px; height: 34px; font-size: 18px; }
+  .stepper-value { min-width: 44px; font-size: 1.15rem; }
+
+  /* syrups and toppings: four across */
+  .syrup-shelf { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .bottle { padding: 2px 0 4px; }
+  .bottle-svg { width: 34px; }
+  .bottle-name { font-size: 11px; line-height: 1.15; }
+  .bottle-price { font-size: 10px; }
+  .topping-tray { grid-template-columns: repeat(4, 1fr); gap: 6px 4px; }
+  .topping { padding: 2px; }
+  .topping-bowl { width: 42px; }
+  .topping.is-on .topping-bowl { outline-width: 3px; outline-offset: 2px; }
+  .topping-name { font-size: 11px; margin-top: 2px; }
+  .topping-price, .topping-why { font-size: 10px; }
+
+  .review-list div { padding: 6px 8px; font-size: 13px; }
+  .sum li { padding: 5px 10px; font-size: 13px; }
+}
+
+@media (max-width: 400px) {
+  .stage-art { height: clamp(116px, 18vh, 160px); }
+  .base-grid { grid-template-columns: 1fr; }
+}

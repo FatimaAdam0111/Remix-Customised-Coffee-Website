@@ -507,3 +507,13 @@ document.querySelector('.studio').addEventListener('submit', async (e) => {
 
 document.addEventListener('sessionchange', render);
 render();
+// Keep --header-h equal to the real header height, so the pinned machine box
+// sits just under the header (on phones the header has a second row of links).
+(function trackHeaderHeight() {
+  const header = document.querySelector('.header');
+  if (!header) return;
+  const set = () => document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+  set();
+  if ('ResizeObserver' in window) new ResizeObserver(set).observe(header);
+  window.addEventListener('resize', set);
+})();
