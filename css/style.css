@@ -1472,3 +1472,41 @@ html, body { overflow-x: clip; }
   .tool-btn { padding: 0 6px; font-size: 11px; }
   .step-num { width: 26px; height: 26px; font-size: 12px; }
 }
+
+/* ===== Customise on phones, round 3: centred cup, whole box pinned, small tools =====
+   Paste at the very END of css/style.css (after round 2). It overrides the
+   pinned-machine part of round 2. Only screens 920px wide or less are affected. */
+@media (max-width: 920px) {
+  /* the whole rectangle (name, cup, meter, tools) is pinned as one box */
+  .stage {
+    display: flex; flex-direction: column; align-items: stretch;
+    grid-template-columns: none; grid-template-areas: none;
+    gap: 4px; padding: 8px 12px 10px;
+    position: sticky; top: 52px; align-self: start; z-index: 20;
+    box-shadow: 0 -8px 0 0 var(--cream); /* hides anything scrolling past above the box */
+  }
+
+  /* name on top, centred */
+  .stage-head { order: 1; grid-area: auto; flex-direction: row; justify-content: center; text-align: center; }
+  .stage-head .eyebrow { display: none; }
+  .stage-name { font-size: 1.1rem; line-height: 1.1; text-align: center; }
+
+  /* cup and machine: centred and larger */
+  .stage-art { order: 2; grid-area: auto; width: 100%; height: clamp(150px, 24vh, 215px); min-height: 0; }
+
+  /* meter and small tools share one row under the cup */
+  .stage-foot { order: 3; grid-area: auto; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+  .stage-foot .meters { flex: 1 1 150px; min-width: 0; }
+  .stage .meter { gap: 6px; font-size: 11px; }
+  .stage .meter-top > :first-child { display: none; } /* the word "Cup"; the bar and ml amount stay */
+  .stage .meter-track { height: 7px; }
+  .stage-tools { flex: none; margin-left: auto; gap: 4px; flex-wrap: nowrap; }
+  .tool-btn { flex: none; min-height: 26px; padding: 0 8px; font-size: 11px; border-width: 1.5px; }
+}
+
+@media (max-width: 400px) {
+  .stage { grid-template-columns: none; column-gap: 0; }
+  .stage-art { height: clamp(130px, 21vh, 175px); }
+  .stage-name { font-size: 1rem; }
+  .tool-btn { padding: 0 6px; font-size: 10.5px; }
+}
