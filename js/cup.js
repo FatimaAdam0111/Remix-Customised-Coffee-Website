@@ -315,6 +315,7 @@ function cupSVG(recipe, options = {}) {
       <clipPath id="in-${uid}"><path d="${inner}"/></clipPath>
       <clipPath id="top-${uid}"><path d="${inner}"/><rect x="${CX - v.topHalf + 2}" y="${v.top - 34}" width="${v.topHalf * 2 - 4}" height="36"/></clipPath>
       <clipPath id="dome-${uid}"><path d="${DOME}"/></clipPath>
+      <clipPath id="liq-${uid}"><rect x="0" y="${surface}" width="200" height="${Math.max(0, BOTTOM - surface)}"/></clipPath>
       <linearGradient id="fade-${uid}" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".07" stop-color="#fff" stop-opacity="1"/>
       </linearGradient>
@@ -387,6 +388,11 @@ function cupSVG(recipe, options = {}) {
         ${layers.length ? `<rect x="0" y="0" width="200" height="280" fill="url(#deep-${uid})" class="cup-layer" style="transform: translateY(${surface}px)"/>` : ''}
         ${ice}
         <rect x="0" y="0" width="200" height="280" fill="url(#shade-${uid})"/>
+        ${layers.length ? `<g clip-path="url(#liq-${uid})" aria-hidden="true">
+          <path d="${inner}" fill="none" stroke="#3A2218" stroke-opacity=".32" stroke-width="7"/>
+          <path d="M0,${surface + 1} H200" stroke="#3A2218" stroke-opacity=".28" stroke-width="2.4"/>
+          <path d="M0,${surface + 3} H200" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+        </g>` : ''}
       </g>
 
       <!-- the top of the drink and its toppings -->

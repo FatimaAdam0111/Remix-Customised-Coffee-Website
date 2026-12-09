@@ -66,7 +66,7 @@ function machineBody() {
         <stop offset="0" stop-color="#3A2519"/><stop offset=".5" stop-color="#5B3D2C"/><stop offset="1" stop-color="#6B4A36"/>
       </linearGradient>
       <radialGradient id="m-spot" cx="50%" cy="62%" r="48%">
-        <stop offset="0" stop-color="#F2D7B3" stop-opacity=".62"/><stop offset=".55" stop-color="#C9A27A" stop-opacity=".22"/><stop offset="1" stop-color="#C9A27A" stop-opacity="0"/>
+        <stop offset="0" stop-color="#E0BC92" stop-opacity=".42"/><stop offset=".55" stop-color="#B98A60" stop-opacity=".16"/><stop offset="1" stop-color="#C9A27A" stop-opacity="0"/>
       </radialGradient>
       <linearGradient id="m-chrome" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stop-color="#8F8479"/><stop offset=".18" stop-color="#F6F1EA"/><stop offset=".42" stop-color="#B9AEA2"/>
