@@ -1006,6 +1006,8 @@ html, body { overflow-x: clip; }
   }
   .header-nav::-webkit-scrollbar { display: none; }
   .header-link { white-space: nowrap; flex: none; }
+  /* Customise page: the bottom tab bar is the only navigation on phones */
+  body:has(.studio) .header-nav { display: none; }
 }
 
 /* ===== Customise: one choice per screen ===== */
