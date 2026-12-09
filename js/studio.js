@@ -533,7 +533,7 @@ document.querySelector('.studio').addEventListener('click', async (e) => {
     // Lid goes on, the cup shrinks and jumps into the cart.
     const name = drinkName(r);
     state.lid = true;
-    sound.tap();
+    sound.cart();
     render();
     await new Promise((ok) => setTimeout(ok, 650));
     await flyToCart(document.querySelector('.stage-art'));
@@ -563,7 +563,7 @@ document.querySelector('.studio').addEventListener('submit', async (e) => {
   const name = drinkName(state.recipe);
   state.saved = await saveMix(user, { name: state.mixName.trim() || name, drink: name, recipe: state.recipe, startedFrom: state.presetName });
   state.saving = false;
-  sound.tap();
+  if (state.saved) sound.saved();
   render();
 });
 

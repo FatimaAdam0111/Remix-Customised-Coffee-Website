@@ -507,56 +507,59 @@ function createMachine(holder) {
 
     if (recipe.serve === 'blended' && before.serve !== 'blended') {
       shake = key;
-      sound.whirr();
+      sound.blend();
       setTimeout(() => { if (shake === key) { shake = 0; draw(); } }, 1000);
       return;
     } else if (recipe.serve === 'iced' && before.serve !== 'iced') {
       pour = { source: 'scoop', kind: 'ice', colour: '#fff', key };
-      sound.clink();
+      sound.ice();
     } else if (newTopping) {
       const t = TOPPINGS[newTopping];
       if (t.kind === 'drizzle') {
         pour = { source: 'squeeze', colour: t.colour, key };
-        sound.pour(0.6, true);
+        sound.squeeze();
       } else if (newTopping === 'whipped') {
         pour = { source: 'whipper', colour: t.colour, key };
-        sound.pour(0.5, true);
+        sound.whip();
       } else if (newTopping === 'coldfoam') {
         pour = { source: 'pitcher', colour: t.colour, key, thick: true };
-        sound.pour(0.7);
+        sound.pour({ kind: 'foam', seconds: 0.7 });
       } else if (t.kind === 'dust') {
         pour = { source: 'shaker', kind: 'dust', colour: t.colour, key };
-        sound.plop();
+        sound.shaker();
       } else {
         const kind = ['crumble', 'chips', 'pistachio'].includes(newTopping) ? newTopping : t.kind;
         pour = { source: 'scoop', kind, colour: t.colour, key };
-        sound.plop();
+        sound.sprinkle(kind);
       }
     } else if (recipe.syrup && (recipe.syrup !== before.syrup || recipe.pumps > before.pumps)) {
       pour = { source: 'bottle', colour: SYRUPS[recipe.syrup].colour, key, thin: true };
-      sound.pour(0.6, true);
+      sound.syrup();
     } else if (recipe.sugarTsp > before.sugarTsp) {
       pour = { source: 'scoop', kind: 'dust', colour: '#FFFDF8', key };
-      sound.plop();
+      sound.sprinkle('sugar');
     } else if (recipe.base === before.base && recipe.base === 'matcha' && recipe.matchaG > before.matchaG) {
       // More matcha only changes the colour, so pour whisked matcha in from a jug.
       pour = { source: 'pitcher', colour: BASES.matcha.colour, key, thin: true };
-      sound.pour(0.6, true);
+      sound.pour({ kind: 'matcha', seconds: 0.7 });
     } else if (recipe.base === before.base && recipe.cocoaG > before.cocoaG) {
       pour = { source: 'shaker', kind: 'dust', colour: '#6B3A26', key };
-      sound.plop();
+      sound.shaker();
     } else if (machineUp && grown) {
       pour = { source: 'machine', colour: grown.colour, key };
       ms = MACHINE_MS;
-      sound.pour(1.1);
+      sound.espresso(1.1);
     } else if ((milkUp || foamUp) && grown) {
       pour = { source: 'pitcher', colour: foamUp && !milkUp ? '#FFF8EC' : (recipe.milk ? MILKS[recipe.milk].colour : grown.colour), key, thick: foamUp && !milkUp };
-      sound.pour(0.9);
+      sound.pour({ kind: foamUp && !milkUp ? 'foam' : 'milk', hot: recipe.serve === 'hot', seconds: 0.8 });
     } else if (grown) {
       pour = { source: 'machine', colour: grown.colour, key };
       ms = MACHINE_MS;
-      sound.pour(1.1);
+      sound.espresso(1.1);
     } else {
+      // Something was taken out or changed without filling the cup.
+      if (recipe.art !== before.art && recipe.art && recipe.art !== 'none') sound.pour({ kind: 'milk', seconds: 0.6 });
+      else if (JSON.stringify(recipe) !== JSON.stringify(before)) sound.soft();
       return;
     }
     // Clear the pour once its animation has finished.
@@ -566,6 +569,7 @@ function createMachine(holder) {
   return {
     show(recipe, { lid = false, empty = false, view = 'side' } = {}) {
       if (recipe !== last.recipe) react(recipe, empty);
+      if (lid && !last.lid && !empty && view === 'side') sound.lid();
       last = { recipe, lid, empty, view };
       draw();
     },
