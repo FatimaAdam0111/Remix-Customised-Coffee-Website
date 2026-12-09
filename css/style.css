@@ -1177,3 +1177,22 @@ html, body { overflow-x: clip; }
    line under the meter instead of squeezing the bar and the amount. */
 .stage .meter { flex-wrap: wrap; }
 .stage .meter-over .meter-text { order: 3; flex: 0 0 100%; text-align: right; line-height: 1.2; margin-top: -2px; }
+
+
+/* ===== Responsive: step names and the machine size on every screen =====
+   Paste at the very END of css/style.css. */
+
+/* Step names under the numbers: a little smaller when the column gets narrow,
+   and only the current step keeps its name on phones, so they never overlap. */
+@container (max-width: 520px) {
+  .flow-jump .step-label { font-size: 11px; letter-spacing: -.01em; }
+}
+@container (max-width: 400px) {
+  .flow-jump .step-tab:not([aria-current='step']) .step-label { display: none; }
+}
+
+/* Tablets and big phones (stacked layout): the machine no longer fills a whole
+   screen, so the steps start sooner. Phones keep their current size. */
+@media (max-width: 920px) {
+  .stage-art { height: min(calc(100vw - 60px), 62vh, 460px); }
+}
