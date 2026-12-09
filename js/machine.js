@@ -79,13 +79,23 @@ function createMachine(holder) {
             100% { opacity: 0; transform: translate(var(--dx), var(--fall)) rotate(var(--rot)); }
           }
           .topfall { transform-box: fill-box; transform-origin: center; animation: topfall 720ms cubic-bezier(.45, 0, .85, .55) both; }
+          .icefall { transform-box: fill-box; transform-origin: center; animation: topfall 760ms cubic-bezier(.45, 0, .85, .55) both; }
+          @media (prefers-reduced-motion: reduce) { .icefall { animation: none; display: none; } }
         </style>
         ${Array.from({ length: drops.ice ? 4 : (COUNTS[drops.kind] || 10) }, (_, i) => {
           const x = SPOUT.x - 50 + ((i * 37) % 100);
           const y0 = SPOUT.y - 6;
           if (drops.ice) {
-            return `<rect class="drop" x="${x - 10}" y="${y0}" width="20" height="18" rx="4" fill="#fff" fill-opacity=".7"
-              stroke="${LINE}" stroke-opacity=".4" stroke-width="1.2" style="--fall: ${surfaceY - y0 - 10}px; animation-delay: ${i * 0.07}s"/>`;
+            // Ice leaves the nozzle like the toppings do: each cube tumbles around
+            // its own centre and drops into the cup instead of swinging sideways.
+            const ix = SPOUT.x + [-8, 6, -3, 9][i % 4];     // leaves the nozzle
+            const idx = [-34, -12, 14, 36][i % 4];           // spreads across the cup
+            const irot = [-50, 65, -80, 45][i % 4];          // gentle tumble
+            const ifall = Math.max(40, surfaceY - y0 - 10);
+            return `<g class="icefall" style="--dx: ${idx}px; --fall: ${ifall}px; --rot: ${irot}deg; animation-delay: ${(i * 0.08).toFixed(2)}s">
+              <rect x="${ix - 10}" y="${y0}" width="20" height="18" rx="4" fill="#fff" fill-opacity=".7"
+                stroke="${LINE}" stroke-opacity=".4" stroke-width="1.2"/>
+            </g>`;
           }
           const sx = SPOUT.x + ((i * 13) % 20) - 10;       // leaves the nozzle
           const dx = ((i * 37) % 80) - 40;                  // spreads across the cup
@@ -174,6 +184,7 @@ function createMachine(holder) {
   }
 
   // Compare with the last drink and pick ONE animation and sound to play.
+    // Compare with the last drink and pick ONE animation and sound to play.
   function react(recipe, empty) {
     const before = prev;
     prev = recipe;
@@ -201,6 +212,15 @@ function createMachine(holder) {
       }
     } else if (recipe.syrup && (recipe.syrup !== before.syrup || recipe.pumps > before.pumps)) {
       pour = { colour: SYRUPS[recipe.syrup].colour, key, thin: true };
+      sound.pour(0.5, true);
+    } else if (recipe.base === before.base && recipe.base === 'matcha' && recipe.matchaG > before.matchaG) {
+      // More matcha powder only changes the colour (its volume is fixed), so
+      // pour a green stream in to show it going in.
+      pour = { colour: BASES.matcha.colour, key, thin: true };
+      sound.pour(0.5, true);
+    } else if (recipe.base === before.base && recipe.cocoaG > before.cocoaG) {
+      // Cocoa mixes into the milk without adding volume, so pour it in too.
+      pour = { colour: '#6B3A26', key, thin: true };
       sound.pour(0.5, true);
     } else if (grown) {
       pour = { colour: grown.colour, key };
