@@ -396,7 +396,7 @@ function render() {
     ${started ? `<p class="stage-price" aria-live="polite">${formatPrice(priceOf(r))}</p>` : ''}`);
 
   // the lid (and straw) close the cup on the last step, like at a café counter
-  machine.show(started ? r : EMPTY_CUP, { lid: state.lid || (step === 'summary' && r.serve !== 'hot'), empty: !started, view: step === 'art' ? 'top' : 'side' });
+  machine.show(started ? r : EMPTY_CUP, { lid: state.lid || step === 'summary', empty: !started, view: step === 'art' ? 'top' : 'side' });
 
   const over = total > capacity;
   morph(document.getElementById('stage-foot'), `
