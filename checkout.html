@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#50288F">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Checkout · REMIX</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="header-brand" aria-label="REMIX home">
+        <span class="wordmark" style="font-size: 30px; color: var(--grape)" role="img" aria-label="REMIX">REMIX</span>
+      </a>
+      <nav aria-label="Main" class="header-nav">
+        <a href="index.html" class="header-link">Home</a>
+        <a href="menu.html" class="header-link">Menu</a>
+        <a href="mix.html" class="header-link">Customise</a>
+        <a href="saved.html" class="header-link">My creations</a>
+        <a href="contact.html" class="header-link">Contact us</a>
+      </nav>
+      <div class="header-icons">
+        <button id="cart-button" type="button" class="icon-btn" aria-label="Cart">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path d="M3 4h2.2l2.4 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="10" cy="20.5" r="1.4" fill="currentColor"/>
+            <circle cx="17" cy="20.5" r="1.4" fill="currentColor"/>
+          </svg>
+        </button>
+        <div class="profile"><!-- filled in by js/ui.js: log-in icon or your initial --></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <!-- js/checkout.js draws the form and your order here -->
+    <div class="wrap checkout" id="checkout"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" aria-label="REMIX home"><span class="wordmark" style="font-size: 36px; color: var(--cream)" role="img" aria-label="REMIX">REMIX</span></a>
+      </div>
+      <nav class="footer-col" aria-label="Footer">
+        <h2>Explore</h2>
+        <ul><li><a href="index.html">Home</a></li><li><a href="menu.html">Menu</a></li><li><a href="mix.html">Customise</a></li><li><a href="saved.html">My creations</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
+      </nav>
+      <div class="footer-col">
+        <h2>Visit</h2>
+        <p>REMIX Studio, Main Boulevard</p>
+        <p>Monday to Saturday, 8 am to 10 pm<br>Sunday, 10 am to 8 pm</p>
+      </div>
+      <div class="footer-col">
+        <h2>Say hi</h2>
+        <p><a href="mailto:hello@remix.example">hello@remix.example</a></p>
+        <ul class="footer-socials"><li><a href="#">Instagram</a></li><li><a href="#">TikTok</a></li><li><a href="#">Facebook</a></li></ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span data-year>2026</span> REMIX · Team Iced Latte</p>
+    </div>
+  </footer>
+
+  <!-- phone navigation -->
+  <nav class="tabbar" aria-label="Main">
+    <a href="index.html" class="tab">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="menu.html" class="tab">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Menu</span>
+    </a>
+    <a href="mix.html" class="tab tab-main">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4h10l-1.4 16H8.4zM6.5 9h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Mix</span>
+    </a>
+    <a href="saved.html" class="tab">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Creations</span>
+    </a>
+    <a href="contact.html" class="tab">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Contact</span>
+    </a>
+  </nav>
+
+  <!-- the cart slides in from the side; js/ui.js fills it -->
+  <div class="cart-layer" aria-hidden="true">
+    <div class="cart-scrim"></div>
+    <aside class="cart" role="dialog" aria-modal="true" aria-label="Your cart"></aside>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/recipe.js"></script>
+  <script src="js/flyToCart.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/cup.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

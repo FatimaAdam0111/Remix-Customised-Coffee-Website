@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#50288F">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>REMIX · A classic, reimagined.</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="header-brand" aria-label="REMIX home">
+        <span class="wordmark" style="font-size: 30px; color: var(--grape)" role="img" aria-label="REMIX">REMIX</span>
+      </a>
+      <nav aria-label="Main" class="header-nav">
+        <a href="index.html" class="header-link active" aria-current="page">Home</a>
+        <a href="menu.html" class="header-link">Menu</a>
+        <a href="mix.html" class="header-link">Customise</a>
+        <a href="saved.html" class="header-link">My creations</a>
+        <a href="contact.html" class="header-link">Contact us</a>
+      </nav>
+      <div class="header-icons">
+        <button id="cart-button" type="button" class="icon-btn" aria-label="Cart">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path d="M3 4h2.2l2.4 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="10" cy="20.5" r="1.4" fill="currentColor"/>
+            <circle cx="17" cy="20.5" r="1.4" fill="currentColor"/>
+          </svg>
+        </button>
+        <div class="profile"><!-- filled in by js/ui.js: log-in icon or your initial --></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <!-- ===== Hero: slide 1 sells customising, the rest are deals. js/home.js moves it. ===== -->
+    <section class="hero hero-on-grape" aria-roledescription="carousel" aria-label="Featured">
+      <div class="hero-track">
+        <div class="hero-slide hero-grape" data-theme="grape" role="group" aria-roledescription="slide" aria-label="1 of 3">
+          <div class="wrap hero-inner">
+            <div class="hero-copy">
+              <p class="hero-eyebrow">The coffee mixing studio</p>
+              <h1 class="hero-title hero-title-lines"><span>Your coffee.</span><span>Your version.</span></h1>
+              <p class="hero-sub">Pick a base, turn up the shots, swap the milk and watch the drink change in your cup. Save the one you love and order it again.</p>
+              <div class="hero-ctas">
+                <a href="mix.html" class="btn btn-lime">Remix your drink</a>
+                <a href="menu.html" class="btn btn-ghost hero-ghost">Browse the menu</a>
+              </div>
+            </div>
+            <div class="hero-visual"><img src="images/drinks/iced-latte.jpg" alt="An iced latte in a REMIX cup" class="hero-img hero-img-0"></div>
+          </div>
+        </div>
+        <div class="hero-slide hero-lime" data-theme="lime" role="group" aria-roledescription="slide" aria-label="2 of 3">
+          <div class="wrap hero-inner">
+            <div class="hero-copy">
+              <p class="hero-eyebrow">New on the menu</p>
+              <h2 class="hero-title">Meet the Pistachio Oat Latte.</h2>
+              <p class="hero-sub">Double espresso, oat milk, cold foam and crushed pistachio. Launch price this week only.</p>
+              <div class="hero-ctas">
+                <a href="menu.html" class="btn">Order it</a>
+                <a href="mix.html" class="btn btn-ghost hero-ghost">Remix it</a>
+              </div>
+            </div>
+            <div class="hero-visual"><img src="images/drinks/pistachio-oat-latte.jpg" alt="A Pistachio Oat Latte" class="hero-img hero-img-0"></div>
+          </div>
+        </div>
+        <div class="hero-slide hero-grape" data-theme="grape" role="group" aria-roledescription="slide" aria-label="3 of 3">
+          <div class="wrap hero-inner">
+            <div class="hero-copy">
+              <p class="hero-eyebrow">Every Tuesday</p>
+              <h2 class="hero-title">Student Tuesday. 20% off iced.</h2>
+              <p class="hero-sub">Show your student card and take 20% off any iced drink, house recipe or your own remix.</p>
+              <div class="hero-ctas">
+                <a href="mix.html" class="btn btn-lime">Remix an iced drink</a>
+                <a href="#menu" class="btn btn-ghost hero-ghost">See the menu</a>
+              </div>
+              <p class="hero-fine">Valid student ID required at pickup.</p>
+            </div>
+            <div class="hero-visual"><img src="images/drinks/iced-matcha.jpg" alt="An iced matcha" class="hero-img hero-img-0"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap hero-controls">
+        <button type="button" class="hero-arrow" data-prev aria-label="Previous slide">‹</button>
+        <div class="hero-dots">
+          <button type="button" class="hero-dot is-on" aria-label="Show slide 1"></button>
+          <button type="button" class="hero-dot" aria-label="Show slide 2"></button>
+          <button type="button" class="hero-dot" aria-label="Show slide 3"></button>
+        </div>
+        <button type="button" class="hero-arrow" data-next aria-label="Next slide">›</button>
+      </div>
+    </section>
+
+    <!-- ===== How customising works ===== -->
+    <section class="wrap how" aria-labelledby="how-title">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-title">Three steps to your version.</h2>
+      <div class="how-split">
+        <ol class="how-steps">
+          <li class="how-step" style="--delay: 0ms">
+            <button type="button" class="how-step-btn" aria-pressed="true">
+              <span class="how-n" aria-hidden="true">1</span>
+              <span class="how-text"><span class="how-title"><span class="sr-only">Step 1: </span>Set the base</span>
+                <span class="how-desc">Start from espresso, matcha, cold brew or milk, or open a house recipe.</span></span>
+            </button>
+          </li>
+          <li class="how-step" style="--delay: 160ms">
+            <button type="button" class="how-step-btn" aria-pressed="false">
+              <span class="how-n" aria-hidden="true">2</span>
+              <span class="how-text"><span class="how-title"><span class="sr-only">Step 2: </span>Serve it your way</span>
+                <span class="how-desc">Hot, iced or blended. Pick the size, the shots, the milk and the foam.</span></span>
+            </button>
+          </li>
+          <li class="how-step" style="--delay: 320ms">
+            <button type="button" class="how-step-btn" aria-pressed="false">
+              <span class="how-n" aria-hidden="true">3</span>
+              <span class="how-text"><span class="how-title"><span class="sr-only">Step 3: </span>Top it and save it</span>
+                <span class="how-desc">Add syrups and toppings, name your mix and keep it in your library.</span></span>
+            </button>
+          </li>
+        </ol>
+        <div class="how-cta">
+          <div class="how-cta-photo">
+            <img src="images/bases/espresso.jpg" alt="A fresh espresso shot" class="is-on">
+            <img src="images/drinks/cold-brew.jpg" alt="An iced cold brew in a REMIX cup">
+            <img src="images/drinks/caramel-replay.jpg" alt="A frappé topped with whipped cream and caramel">
+            <span class="how-cta-sticker">Step 1 of 3</span>
+          </div>
+          <p class="how-cta-title">Your cup.<br>Your rules.</p>
+          <a href="mix.html" class="btn btn-lime how-cta-btn">Start customising</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Three ways to begin ===== -->
+    <section class="wrap choice" aria-labelledby="choice-title">
+      <p class="eyebrow">Where would you like to begin?</p>
+      <h2 id="choice-title">A good cup starts here.</h2>
+      <div class="choice-grid">
+        <a href="mix.html" class="choice-card choice-lime">
+          <span class="choice-icon"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="choice-kicker">01 / Create</span>
+          <h3>Customise your own coffee</h3>
+          <p>Choose your base, shots, milk, foam and toppings. Watch your cup come to life as you build it.</p>
+          <span class="choice-link">Build a coffee <b aria-hidden="true">→</b></span>
+        </a>
+        <a href="saved.html" class="choice-card choice-bubblegum">
+          <span class="choice-icon"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="choice-kicker">02 / Your collection</span>
+          <h3>My previous creations</h3>
+          <p>Find the coffees you have made before and bring a favourite back with one click.</p>
+          <span class="choice-link">View my creations <b aria-hidden="true">→</b></span>
+        </a>
+        <a href="menu.html" class="choice-card choice-butter">
+          <span class="choice-icon"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="choice-kicker">03 / Coffee menu</span>
+          <h3>Explore presets</h3>
+          <p>Choose familiar café favourites, then make them your own.</p>
+          <span class="choice-link">Browse the menu <b aria-hidden="true">→</b></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== Previous creations preview (js/home.js fills it) ===== -->
+    <section class="wrap home-creations" id="my-creations" aria-labelledby="creations-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">A little nostalgia</p>
+          <h2 id="creations-title">Your previous creations.</h2>
+        </div>
+      </div>
+      <div id="home-creations"></div>
+      <div class="home-more"><a href="saved.html" class="btn btn-lime">Continue to all my creations <span aria-hidden="true">→</span></a></div>
+    </section>
+
+    <!-- ===== Café menu (first 9 drinks) ===== -->
+    <section class="wrap home-menu" id="menu" aria-labelledby="menu-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Café menu</p>
+          <h2 id="menu-title">In-house drinks.</h2>
+        </div>
+      </div>
+      <div id="home-menu"></div>
+      <div class="home-more"><a href="menu.html" class="btn btn-lime">Continue to the full menu <span aria-hidden="true">→</span></a></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" aria-label="REMIX home"><span class="wordmark" style="font-size: 36px; color: var(--cream)" role="img" aria-label="REMIX">REMIX</span></a>
+      </div>
+      <nav class="footer-col" aria-label="Footer">
+        <h2>Explore</h2>
+        <ul><li><a href="index.html">Home</a></li><li><a href="menu.html">Menu</a></li><li><a href="mix.html">Customise</a></li><li><a href="saved.html">My creations</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
+      </nav>
+      <div class="footer-col">
+        <h2>Visit</h2>
+        <p>REMIX Studio, Main Boulevard</p>
+        <p>Monday to Saturday, 8 am to 10 pm<br>Sunday, 10 am to 8 pm</p>
+      </div>
+      <div class="footer-col">
+        <h2>Say hi</h2>
+        <p><a href="mailto:hello@remix.example">hello@remix.example</a></p>
+        <ul class="footer-socials"><li><a href="#">Instagram</a></li><li><a href="#">TikTok</a></li><li><a href="#">Facebook</a></li></ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span data-year>2026</span> REMIX · Team Iced Latte</p>
+    </div>
+  </footer>
+
+  <!-- phone navigation -->
+  <nav class="tabbar" aria-label="Main">
+    <a href="index.html" class="tab active" aria-current="page">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="menu.html" class="tab">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Menu</span>
+    </a>
+    <a href="mix.html" class="tab tab-main">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4h10l-1.4 16H8.4zM6.5 9h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Mix</span>
+    </a>
+    <a href="saved.html" class="tab">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Creations</span>
+    </a>
+    <a href="contact.html" class="tab">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Contact</span>
+    </a>
+  </nav>
+
+  <!-- the cart slides in from the side; js/ui.js fills it -->
+  <div class="cart-layer" aria-hidden="true">
+    <div class="cart-scrim"></div>
+    <aside class="cart" role="dialog" aria-modal="true" aria-label="Your cart"></aside>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/recipe.js"></script>
+  <script src="js/flyToCart.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/cup.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
