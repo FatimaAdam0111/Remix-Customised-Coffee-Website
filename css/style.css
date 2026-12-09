@@ -1656,3 +1656,34 @@ html, body { overflow-x: clip; }
 }
 .share-manual { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
 .share-manual input { width: 100%; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 2px solid var(--grape-soft); background: var(--cream); font-size: 16px; }
+
+/* ===== Customise on phones: pinned box zooms in on the cup =====
+   The whole machine drawing is a 600 x 600 square, and the cup is only about
+   half of it, so in the small pinned box the cup looked tiny. On phones the box
+   now shows just the band from the spout down to the drip tray (y 100 to 560)
+   at full height, so the cup is about twice as big. Everything that pours,
+   drips or falls into the cup happens inside that band, so all the animations
+   still show. The latte-art view (looking down into the cup) is not zoomed. */
+@media (max-width: 920px) {
+  .stage { gap: 4px; padding: 6px 10px 8px; }
+  .stage-art {
+    height: clamp(168px, 26vh, 236px);
+    overflow: hidden; border-radius: 14px;
+    background: linear-gradient(#5A3A2B, #3E281E);
+  }
+  .stage-art[data-view='side'] .stage-svg {
+    position: absolute; left: 50%; top: calc(100cqh * -100 / 460);
+    width: calc(100cqh * 600 / 460); height: calc(100cqh * 600 / 460);
+    transform: translateX(-50%);
+  }
+  .stage-art[data-view='top'] { background: none; }
+}
+@media (max-width: 400px) {
+  .stage-art { height: clamp(156px, 24vh, 210px); }
+}
+@media (max-width: 400px) {
+  /* keep the cup meter and the three small buttons on one line */
+  .stage-foot { flex-wrap: nowrap; }
+  .stage-foot .meters { flex: 1 1 60px; }
+  .stage .meter-top > :last-child { font-size: 10.5px; }
+}

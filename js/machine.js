@@ -265,6 +265,7 @@ function createMachine(holder) {
     const { recipe, lid, empty, view } = last;
     // Latte art step: look straight down at the coffee instead of at the machine.
     if (view !== shownView) { holder.innerHTML = ''; shownView = view; }
+    holder.dataset.view = view === 'top' && !empty ? 'top' : 'side'; // phones zoom in on the cup in the side view
     if (view === 'top' && !empty) { morph(holder, cupTopSVG(recipe)); return; }
 
     const geo = cupGeometry(recipe);
